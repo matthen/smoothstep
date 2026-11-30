@@ -1,11 +1,10 @@
 // An iFloat's name in the Timeline and Sliders tabs, which a double-click or its pencil renames in the code.
 import { ActionIcon, Popover, Tooltip } from '@mantine/core';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { TbPencil } from 'react-icons/tb';
 
-// Names the `row`th iFloat in the code, or clears its name for "", or says why it can't; with `apply`
-// false, it only checks.
-export type FloatRenamer = (row: number, name: string, apply: boolean) => string | null;
+// Names the `row`th iFloat in the code, or clears its name for "", or says why it can't.
+export type FloatRenamer = (row: number, name: string) => string | null;
 
 interface Props {
   row: number;
@@ -18,27 +17,19 @@ interface Props {
 export default function FloatName({row, name, className = "", onRename}: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // So the blur as the box goes doesn't rename again.
-  const editing = useRef(false);
   const shown = name ?? `iFloat${row}`;
 
   const start = () => {
-    editing.current = true;
     setDraft(name ?? "");
     setError(null);
   };
   const stop = () => {
-    editing.current = false;
     setDraft(null);
     setError(null);
   };
-  // Leaving the box drops a name that can't be used; Enter says why.
-  const commit = (text: string, leaving: boolean) => {
-    if (!editing.current || !onRename) {
-      return;
-    }
-    const problem = text === (name ?? "") ? null : onRename(row, text, true);
-    if (problem && !leaving) {
+  const commit = (text: string) => {
+    const problem = text === (name ?? "") || !onRename ? null : onRename(row, text);
+    if (problem) {
       setError(problem);
     } else {
       stop();
@@ -59,17 +50,18 @@ export default function FloatName({row, name, className = "", onRename}: Props) 
                 setError(null);
               }}
               onKeyDown={event => {
-                // Kept from the timeline's and the app's shortcuts.
-                event.stopPropagation();
+                // The timeline's shortcuts skip inputs; Escape mustn't also leave the full view.
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  commit(event.currentTarget.value.trim(), false);
+                  commit(event.currentTarget.value.trim());
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
                   stop();
                 }
               }}
-              onBlur={event => commit(event.currentTarget.value.trim(), true)}
+              // Only Enter renames, as with F2 in the editor.
+              onBlur={stop}
             />
           </Popover.Target>
           <Popover.Dropdown className="floatNameError" role="alert">{error}</Popover.Dropdown>

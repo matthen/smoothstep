@@ -94,12 +94,15 @@ export function useBuilds({docState, canvasRef, tabs, probe, log, showTip, tutor
   };
 
   // Names an iFloat from the timeline or sliders by editing the code, which builds again if it was built.
-  const renameFloat = (row: number, name: string, apply: boolean) => {
-    const problem = applyFloatRename(tabs.glslTabs(), row, name, apply);
-    if (apply && problem === null && allBuilt) {
+  const renameFloat = (row: number, name: string) => {
+    const result = applyFloatRename(tabs.glslTabs(), row, name);
+    if ("problem" in result) {
+      return result.problem;
+    }
+    if (result.changed && allBuilt) {
       setBuildQueued(true);
     }
-    return problem;
+    return null;
   };
 
   return {

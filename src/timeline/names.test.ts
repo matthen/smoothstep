@@ -14,6 +14,11 @@ describe("floatNames", () => {
     expect(floatNames(code).every(name => name === null)).toBe(true);
   });
 
+  it("ignores defines inside block comments, but not a define with comments in it", () => {
+    const code = "/*\n#define a iFloat0\n*/\n#define b /* size */ iFloat1 /* px */\n/* #define c iFloat2 */";
+    expect(floatNames(code).slice(0, 3)).toEqual([null, "b", null]);
+  });
+
   it("keeps the first name for a variable", () => {
     expect(floatNames("#define first iFloat3\n#define second iFloat3")[3]).toBe("first");
   });

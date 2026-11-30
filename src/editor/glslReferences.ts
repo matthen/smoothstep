@@ -124,5 +124,17 @@ export function renameProblem(target: Target, newName: string, sources: Source[]
       return `${newName} is already used in ${source.id}.`;
     }
   }
+  return target.declaration.kind === 'macro' ? afterDotProblem(newName, target.sources) : null;
+}
+
+// Why a #define can't be named `name` where it reaches `sources`: it would also replace `uv.x` for `x`.
+export function afterDotProblem(name: string, sources: Source[]): string | null {
+  for (const source of sources) {
+    const { tokens } = source.analysis;
+    const i = tokens.findIndex((t, j) => t.text === name && tokens[j - 1]?.text === '.');
+    if (i < 0) continue;
+    const before = tokens[i - 2]?.text ?? '';
+    return `${name} is used after a dot in ${source.id}, as in ${/^\w+$/.test(before) ? before : ''}.${name}.`;
+  }
   return null;
 }

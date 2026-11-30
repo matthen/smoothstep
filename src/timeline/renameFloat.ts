@@ -2,7 +2,7 @@
 import { isolateHistory } from '@codemirror/commands';
 import { nameAt } from '../editor/glslDefinitions';
 import { isInputName } from '../editor/glslLanguage';
-import { findReferences, isGlslWord, isValidName, renameProblem, targetAt, type Source } from '../editor/glslReferences';
+import { afterDotProblem, findReferences, isGlslWord, isValidName, renameProblem, targetAt, type Source } from '../editor/glslReferences';
 import { tabAnalysis, type CodeTab } from '../editor/goToDefinition';
 import { floatDefines } from './names';
 
@@ -23,18 +23,43 @@ function nameProblem(name: string): string | null {
   return null;
 }
 
+// Whether `line` is only comment, given whether a block comment is open at its start, and whether one is open at its end.
+function commentLine(line: string, inBlock: boolean): { comment: boolean; inBlock: boolean } {
+  let rest = line;
+  for (;;) {
+    if (inBlock) {
+      const end = rest.indexOf('*/');
+      if (end < 0) return { comment: true, inBlock: true };
+      rest = rest.slice(end + 2);
+    }
+    rest = rest.trimStart();
+    if (rest === '' || rest.startsWith('//')) return { comment: true, inBlock: false };
+    if (!rest.startsWith('/*')) return { comment: false, inBlock: false };
+    rest = rest.slice(2);
+    inBlock = true;
+  }
+}
+
 // Where a new #define goes: after the code's opening comments and any #defines straight after them.
 export function defineInsertion(code: string, define: string): { at: number; insert: string } {
   const lines = code.split('\n');
   const isDefine = (line: string | undefined) => line !== undefined && /^\s*#\s*define\b/.test(line);
   let first = 0;
   let afterComments = 0;
+  // The line the open block comment starts on.
+  let opened = 0;
   for (let inBlock = false; first < lines.length; first++) {
-    const line = lines[first]!.trim();
-    if (inBlock || line.startsWith('//') || line.startsWith('/*')) {
-      inBlock = (inBlock || line.startsWith('/*')) && !line.includes('*/');
-      afterComments = first + 1;
-    } else if (line !== '') break;
+    const line = lines[first]!;
+    if (!inBlock && line.trim() === '') continue;
+    const next = commentLine(line, inBlock);
+    if (!next.comment) {
+      // Code after a block comment ends on its line: the define goes before the comment.
+      if (inBlock) afterComments = opened;
+      break;
+    }
+    if (!inBlock && next.inBlock) opened = first;
+    inBlock = next.inBlock;
+    afterComments = first + 1;
   }
   let line = afterComments;
   const defines = isDefine(lines[first]);
@@ -74,6 +99,12 @@ export function renameFloat(sources: Source[], row: number, name: string): Float
   const edits: CodeEdit[] = [];
 
   if (defines.length > 0) {
+    // Given one name, #defines with different bodies would be a macro defined twice.
+    const other = defines.find((d) => d.define.body !== defines[0]!.define.body);
+    if (name !== '' && other) {
+      const ids = [...new Set([defines[0]!.source.id, other.source.id])];
+      return { problem: `${input} has different #defines in ${ids.join(' and ')}.` };
+    }
     for (const { source, define } of defines) {
       if (define.name === name) continue;
       const target = targetAt(sources, source, define.from);
@@ -108,6 +139,8 @@ export function renameFloat(sources: Source[], row: number, name: string): Float
   const shared = sources.find((s) => s.shared);
   const users = sources.filter((s) => !s.shared && inputUses(s, row).length > 0);
   const homes = shared ? [shared] : users.length > 0 ? users : sources.slice(-1);
+  const dotProblem = afterDotProblem(name, shared ? sources : homes);
+  if (dotProblem) return { problem: dotProblem };
   for (const home of homes) {
     const { at, insert } = defineInsertion(home.analysis.code, `#define ${name} ${input}`);
     edits.push({ source: home, from: at, to: at, insert });
@@ -119,16 +152,16 @@ export function renameFloat(sources: Source[], row: number, name: string): Float
   return { edits };
 }
 
-// Names an iFloat in the code tabs' editors, as one undo step in each tab changed, or says why it can't.
-export function applyFloatRename(tabs: CodeTab[], row: number, name: string, apply = true): string | null {
+// Names an iFloat in the code tabs' editors, as one undo step in each tab changed, saying whether it changed
+// any code, or says why it can't.
+export function applyFloatRename(tabs: CodeTab[], row: number, name: string): { problem: string } | { changed: boolean } {
   const sources = tabs.map((t): Source => ({ id: t.name, analysis: tabAnalysis(t.view.state), shared: t.shared }));
   const result = renameFloat(sources, row, name);
-  if ('problem' in result) return result.problem;
-  if (!apply) return null;
+  if ('problem' in result) return result;
   for (const [i, source] of sources.entries()) {
     const changes = result.edits.filter((e) => e.source === source).map(({ from, to, insert }) => ({ from, to, insert }));
     if (changes.length === 0) continue;
     tabs[i]!.view.dispatch({ changes, userEvent: 'rename', annotations: isolateHistory.of('full') });
   }
-  return null;
+  return { changed: result.edits.length > 0 };
 }

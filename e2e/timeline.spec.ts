@@ -320,3 +320,34 @@ test("a row's label names its iFloat in the code with a #define, renames it, and
   await expect.poll(() => editorCode(page)).toBe(code);
   expect(errors).toEqual([]);
 });
+
+test("the name box keeps typed keys from the timeline and playback, still saves with Mod+S, and leaving it renames nothing", async ({page, context}) => {
+  const errors = await offline(context);
+  await page.goto("./#new");
+  const code = await editorCode(page);
+  await page.locator(".timeArea .variableRow").first().locator(".transition").click();
+  await expect(page.locator("#startTimeInput")).toBeVisible();
+  const label = page.locator(".rowLabel").nth(1);
+  const box = page.getByRole("textbox", {name: "Name for iFloat1"});
+
+  await label.locator(".floatNameText").dblclick();
+  await box.pressSequentially("ab cd");
+  await box.press("Backspace");
+  await box.press("Delete");
+  await expect(box).toHaveValue("ab c");
+  // The transition is still selected, so Delete would have removed it.
+  await expect(page.locator("#startTimeInput")).toBeVisible();
+  await expect(page.locator(".timeArea .transition")).toHaveCount(1);
+  await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
+
+  await box.press("ControlOrMeta+s");
+  await expect(page).toHaveURL(/#anim\/[a-f0-9]+$/);
+
+  // Clicking away drops even a name that could be used; only Enter renames.
+  await box.fill("size");
+  await page.locator(".appHeader").click({position: {x: 4, y: 4}});
+  await expect(box).toBeHidden();
+  await expect(label).toHaveText("iFloat1");
+  expect(await editorCode(page)).toBe(code);
+  expect(errors).toEqual([]);
+});
