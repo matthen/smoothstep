@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { GlslCode } from '../editor/InlineCode';
 import { sliderRange, type Variable } from '../lib/document';
+import FloatName, { type FloatRenamer } from './FloatName';
 import { usePlayheadSelect, type Playhead } from './playhead';
 
 interface SlidersProps {
@@ -20,6 +21,8 @@ interface SlidersProps {
   onVariablesChange(variables: Variable[]): void;
   // Holds an animated variable at a value, until the animation plays or the playhead moves.
   onHold(row: number, value: number): void;
+  // Renames a variable in the code, from its name.
+  onRename?: FloatRenamer;
 }
 
 // The numbers `pattern` captures in the code, in order, ignoring comments.
@@ -89,7 +92,7 @@ function NumberBox({value, onChange, onClear, label, lo, hi, className, steady}:
   );
 }
 
-interface SliderRowProps extends Pick<SlidersProps, "playhead" | "valuesAt" | "onHold"> {
+interface SliderRowProps extends Pick<SlidersProps, "playhead" | "valuesAt" | "onHold" | "onRename"> {
   row: number;
   variable: Variable;
   // Its #define name, if it has one.
@@ -100,7 +103,7 @@ interface SliderRowProps extends Pick<SlidersProps, "playhead" | "valuesAt" | "o
 }
 
 // One iFloat's slider, which follows the playhead itself, so only a moving value re-renders as it plays.
-function SliderRow({row, variable, name: defined, held, playhead, valuesAt, update, clear, onHold}: SliderRowProps) {
+function SliderRow({row, variable, name: defined, held, playhead, valuesAt, update, clear, onHold, onRename}: SliderRowProps) {
   const value = usePlayheadSelect(playhead, time => valuesAt(time)[row] ?? 0);
   const [lo, hi] = sliderRange(variable);
   const animated = variable.transitions.length > 0;
@@ -111,7 +114,7 @@ function SliderRow({row, variable, name: defined, held, playhead, valuesAt, upda
   return (
     <div className="sliderRow" data-held={held || undefined}>
       <div className="sliderName">
-        {name}
+        <FloatName row={row} name={defined} onRename={onRename} />
         {defined && <span className="floatName"> iFloat{row}</span>}
       </div>
       <NumberBox
@@ -145,7 +148,9 @@ function SliderRow({row, variable, name: defined, held, playhead, valuesAt, upda
 // A slider for each iFloat the code uses. One without transitions keeps the value it's set to; one
 // animated on the timeline follows it until its slider is moved, and the timeline takes over again
 // when the animation plays.
-export default function Sliders({variables, playhead, valuesAt, names, code, held, onVariablesChange, onHold}: SlidersProps) {
+export default function Sliders(
+  {variables, playhead, valuesAt, names, code, held, onVariablesChange, onHold, onRename}: SlidersProps,
+) {
   const used = floatsInCode(code).filter(i => i < variables.length);
   const update = (row: number, change: Partial<Variable>) =>
     onVariablesChange(variables.map((v, i) => i === row ? {...v, ...change} : v));
@@ -176,7 +181,7 @@ export default function Sliders({variables, playhead, valuesAt, names, code, hel
       {used.map(row =>
         <SliderRow
           key={row} row={row} variable={variables[row]!} name={names[row] ?? null} held={held.has(row)}
-          playhead={playhead} valuesAt={valuesAt} update={update} clear={clear} onHold={onHold}
+          playhead={playhead} valuesAt={valuesAt} update={update} clear={clear} onHold={onHold} onRename={onRename}
         />)}
     </div>
   );

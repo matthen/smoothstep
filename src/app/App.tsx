@@ -204,7 +204,7 @@ export default function App() {
           edit({variables});
         }}
         onDurationChange={onDurationChange} playback={playback} inputs={inputs} onMessage={setAlert}
-        store={appConsole} consoleShown={consoleShown} onGoToLine={tabs.goToLine}
+        store={appConsole} consoleShown={consoleShown} onGoToLine={tabs.goToLine} onRenameFloat={builds.renameFloat}
       />
 
       {loading && <div id="loading"><Loader size="sm" /></div>}

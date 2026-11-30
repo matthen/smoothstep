@@ -1,7 +1,7 @@
-// The timeline on a desktop: fitting the animation to the panel, zooming, and editing transitions.
+// The timeline on a desktop: fitting the animation to the panel, zooming, editing transitions, and naming rows.
 import { expect, test, type Page } from '@playwright/test';
 
-import { blankTimeline, offline, transitionTimes } from './helpers';
+import { blankTimeline, editorCode, offline, OPEN_EDITOR, setCode, transitionTimes } from './helpers';
 
 const scale = async (page: Page) => Number(await page.locator(".timeArea").getAttribute("data-px-per-second"));
 
@@ -274,5 +274,79 @@ test("stepping a value moves the curve, then the row rescales to fit it", async 
     start => (window as unknown as {curveShapes: string[]}).curveShapes.some(d => d !== start), before,
   )).toBe(true);
   await expect.poll(() => curve.getAttribute("d")).toBe(before);
+  expect(errors).toEqual([]);
+});
+
+test("a row's label names its iFloat in the code with a #define, renames it, and clearing it takes the #define out", async ({page, context}) => {
+  const errors = await offline(context);
+  await page.goto("./#new");
+  const code = "void mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  fragColor = vec4(iFloat1, 0., 0., 1.);\n}";
+  await setCode(page, code);
+  const label = page.locator(".rowLabel").nth(1);
+  const box = page.getByRole("textbox", {name: "Name for iFloat1"});
+
+  // Clicking the name and typing one names it, adding the #define and using the name.
+  await label.locator(".floatNameText").click();
+  await box.fill("red");
+  await box.press("Enter");
+  await expect(label).toHaveText("red");
+  await expect.poll(() => editorCode(page)).toBe("#define red iFloat1\n\n" + code.replace("iFloat1", "red"));
+
+  // A name that's taken says why, and Escape leaves it as it was.
+  await page.getByRole("button", {name: "Rename red"}).click();
+  await box.fill("iTime");
+  await box.press("Enter");
+  await expect(page.getByText("iTime is already one of the inputs.")).toBeVisible();
+  await box.press("Escape");
+  await expect(label).toHaveText("red");
+
+  // Renaming changes the #define and its uses, and undo in the editor puts them back in one step.
+  await label.locator(".floatNameText").click();
+  await box.fill("redness");
+  await box.press("Enter");
+  await expect(label).toHaveText("redness");
+  await expect.poll(() => editorCode(page)).toBe("#define redness iFloat1\n\n" + code.replace("iFloat1", "redness"));
+  await page.locator(OPEN_EDITOR).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(label).toHaveText("red");
+  await expect.poll(() => editorCode(page)).toBe("#define red iFloat1\n\n" + code.replace("iFloat1", "red"));
+
+  // Clearing the name takes the #define out.
+  await label.locator(".floatNameText").click();
+  await box.fill("");
+  await box.press("Enter");
+  await expect(label).toHaveText("iFloat1");
+  await expect.poll(() => editorCode(page)).toBe(code);
+  expect(errors).toEqual([]);
+});
+
+test("the name box keeps typed keys from the timeline and playback, still saves with Mod+S, and leaving it renames nothing", async ({page, context}) => {
+  const errors = await offline(context);
+  await page.goto("./#new");
+  const code = await editorCode(page);
+  await page.locator(".timeArea .variableRow").first().locator(".transition").click();
+  await expect(page.locator("#startTimeInput")).toBeVisible();
+  const label = page.locator(".rowLabel").nth(1);
+  const box = page.getByRole("textbox", {name: "Name for iFloat1"});
+
+  await label.locator(".floatNameText").click();
+  await box.pressSequentially("ab cd");
+  await box.press("Backspace");
+  await box.press("Delete");
+  await expect(box).toHaveValue("ab c");
+  // The transition is still selected, so Delete would have removed it.
+  await expect(page.locator("#startTimeInput")).toBeVisible();
+  await expect(page.locator(".timeArea .transition")).toHaveCount(1);
+  await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
+
+  await box.press("ControlOrMeta+s");
+  await expect(page).toHaveURL(/#anim\/[a-f0-9]+$/);
+
+  // Clicking away drops even a name that could be used; only Enter renames.
+  await box.fill("size");
+  await page.locator(".appHeader").click({position: {x: 4, y: 4}});
+  await expect(box).toBeHidden();
+  await expect(label).toHaveText("iFloat1");
+  expect(await editorCode(page)).toBe(code);
   expect(errors).toEqual([]);
 });

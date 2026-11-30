@@ -114,6 +114,12 @@ describe('renameProblem', () => {
     expect(problem(sources, 'shared.glsl', 't', 'ripple')).toBeNull();
   });
 
+  it('refuses a name for a #define that is used after a dot, which the #define would replace, but not for a variable', () => {
+    const sources = [source('Image.glsl', '#define k 2.\nvoid f() { vec2 uv; float s = uv.x * k; }')];
+    expect(problem(sources, 'Image.glsl', 'k', 'x')).toBe('x is used after a dot in Image.glsl, as in uv.x.');
+    expect(problem(sources, 'Image.glsl', 's', 'x')).toBeNull();
+  });
+
   it("refuses a struct's fields", () => {
     const sources = [source('Image.glsl', 'struct Ray { vec3 o; };')];
     const current = sources[0]!;

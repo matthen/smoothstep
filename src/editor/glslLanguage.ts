@@ -23,6 +23,9 @@ const UNIFORMS = [
   ...Array.from({ length: MAX_BUFFERS }, (_, i) => `iBuffer${i}`),
 ];
 
+// smoothstep's own inputs, like iTime and iTexture0.
+export const isInputName = (name: string) => UNIFORMS.includes(name);
+
 const BUILTINS = [
   ...UNIFORMS,
   'mainImage',

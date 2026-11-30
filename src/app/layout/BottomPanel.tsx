@@ -7,6 +7,7 @@ import type { ConsoleStore } from '../../console/consoleStore';
 import Textures from '../../dialogs/Textures';
 import type { AnimationDocument, TextureSlot, Variable } from '../../lib/document';
 import type { ShaderId } from '../../render/Renderer';
+import type { FloatRenamer } from '../../timeline/FloatName';
 import Sliders from '../../timeline/Sliders';
 import Timeline from '../../timeline/Timeline';
 import type { useInputs } from '../../timeline/useInputs';
@@ -31,11 +32,12 @@ interface Props {
   store: ConsoleStore;
   consoleShown: boolean;
   onGoToLine: (tab: ShaderId, line: number | null) => void;
+  onRenameFloat: FloatRenamer;
 }
 
 export default function BottomPanel(
   {tab, onTabChange, onToggle, phone, doc, edit, onTimelineChange, onDurationChange, playback, inputs, onMessage, store,
-    consoleShown, onGoToLine}: Props,
+    consoleShown, onGoToLine, onRenameFloat}: Props,
 ) {
   const {playhead, valuesAt, seek} = playback;
   return (
@@ -59,7 +61,7 @@ export default function BottomPanel(
         </Tabs.List>
         <Tabs.Panel value="animation">
           <Timeline
-            variables={doc.variables} valuesAt={valuesAt} names={inputs.floatNameList}
+            variables={doc.variables} valuesAt={valuesAt} names={inputs.floatNameList} onRename={onRenameFloat}
             onVariablesChange={onTimelineChange}
             duration={doc.duration} playhead={playhead} onSeek={seek} onDurationChange={onDurationChange}
             onScrubStart={playback.onScrubStart} onScrubEnd={playback.onScrubEnd}
@@ -71,7 +73,7 @@ export default function BottomPanel(
             variables={doc.variables} playhead={playhead} valuesAt={valuesAt} names={inputs.floatNameList}
             code={inputs.allCode}
             held={new Set(playback.heldRows.keys())} onVariablesChange={(variables: Variable[]) => edit({variables})}
-            onHold={playback.hold}
+            onHold={playback.hold} onRename={onRenameFloat}
           />
         </Tabs.Panel>
         <Tabs.Panel value="textures">

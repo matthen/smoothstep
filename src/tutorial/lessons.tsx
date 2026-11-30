@@ -589,7 +589,7 @@ vec3 inside = mix(vec3(0.3, 0.55, 1.0), vec3(1.0, 0.6, 0.2), warmth);`}</Lines>
       </>, <>
         <li>
           <b>Slide:</b> give <GlslCode>iFloat2</GlslCode> a name with <GlslCode>#define</GlslCode>, like <GlslCode>grow</GlslCode> and{" "}
-          <GlslCode>warmth</GlslCode>. Then measure the distance from a point that moves with it, as in the Move it
+          <GlslCode>warmth</GlslCode>, or click its name on the timeline and type one. Then measure the distance from a point that moves with it, as in the Move it
           step of the Shapes lesson.
         </li>
         <li><b>A heartbeat:</b> put several short transitions one after another on the <GlslCode>grow</GlslCode> row.</li>

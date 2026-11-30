@@ -336,9 +336,6 @@ div#animationControls {
       flex: 1;
       min-width: 0;
       max-width: 160px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       color: $dt-gray-medium;
 
       @include phone {
@@ -556,4 +553,67 @@ div#animationControls {
   to {
     width: 120px;
   }
+}
+
+// An iFloat's name, in the timeline and the sliders. Like the animation's title, it gets a border on
+// hover and becomes a box when clicked, in the same place so the text doesn't move.
+.floatNameEdit {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-left: -5px;
+  vertical-align: bottom;
+
+  .floatNameText, .floatNameInput {
+    min-width: 0;
+    max-width: 100%;
+    padding: 1px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font: inherit;
+    color: inherit;
+  }
+
+  .floatNameText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    text-align: left;
+  }
+
+  button.floatNameText {
+    cursor: text;
+
+    &:hover, &:focus-visible {
+      border-color: $dt-gray;
+      outline: none;
+    }
+  }
+
+  .floatNameInput {
+    width: auto;
+    background: $dt-gray-darker;
+    color: $dt-gray-light;
+    outline: none;
+
+    &:focus {
+      border-color: $dt-purple;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: $dt-red;
+    }
+
+    &::placeholder {
+      color: rgba($dt-gray-medium, 0.6);
+    }
+  }
+}
+
+// Why a name can't be used, under its box.
+.floatNameError {
+  max-width: 280px;
+  padding: 6px 10px;
+  font-size: 12px;
 }

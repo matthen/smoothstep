@@ -19,5 +19,11 @@ through `onVariablesChange`. It uses `transitions.ts`, which keeps each row's tr
 `keys.ts` turns key presses into playback and timeline actions, for both the timeline and the play bar under the
 canvas in `PlayerControls.tsx`.
 
-The pure modules have unit tests beside them. `e2e/timeline.spec.ts` covers zooming and editing transitions in a
-desktop browser.
+A variable can have a name in the code, as in `#define radius iFloat1`, which `names.ts` finds and the rows and
+sliders show. `FloatName.tsx` shows the name and lets you rename it there. `renameFloat.ts` works out the edits to the
+code: it adds a `#define` to the shared tab, or to the shader tabs that use the variable, renames one with the
+editor's rename in every tab, or takes it out. It makes them through each tab's editor, so they're saved, and undone
+there, like any other edit.
+
+The pure modules have unit tests beside them. `e2e/timeline.spec.ts` covers zooming, editing transitions and naming
+rows in a desktop browser.
