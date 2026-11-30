@@ -256,12 +256,14 @@ test("Canvas2D timers wait while the animation is paused", async ({page, context
     "  ctx.fillStyle = ticks > 3 && !jumped ? \"rgb(220, 20, 200)\" : \"rgb(0, 255, 0)\";\n" +
     "  ctx.fillRect(0, 0, width, height / 2);\n}");
   await page.getByRole("button", {name: "Build"}).click();
+  // Long enough not to loop, since the layer starts afresh when the animation loops.
+  await page.locator(".durationInput").fill("60");
+  await page.locator(".durationInput").press("Enter");
   await page.getByRole("button", {name: "Play"}).click();
   await expectTopMagenta(page);
   await page.getByRole("button", {name: "Pause"}).click();
   await page.waitForTimeout(4000);
   await page.getByRole("button", {name: "Play"}).click();
-  // Checked once, as the layer starts afresh when the animation loops.
   const [top] = await topAndBottom(page);
   expect(near(top!, MAGENTA)).toBe(true);
   expect(errors).toEqual([]);
