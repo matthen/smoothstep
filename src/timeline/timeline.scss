@@ -555,49 +555,50 @@ div#animationControls {
   }
 }
 
-// An iFloat's name, in the timeline and the sliders, with a pencil that shows on hover to rename it.
+// An iFloat's name, in the timeline and the sliders. Like the animation's title, it gets a border on
+// hover and becomes a box when clicked, in the same place so the text doesn't move.
 .floatNameEdit {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
   max-width: 100%;
+  margin-left: -5px;
   vertical-align: bottom;
+
+  .floatNameText, .floatNameInput {
+    min-width: 0;
+    max-width: 100%;
+    padding: 1px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font: inherit;
+    color: inherit;
+  }
 
   .floatNameText {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    cursor: text;
+    background: none;
+    text-align: left;
   }
 
-  .renameFloat {
-    flex: none;
-    opacity: 0;
+  button.floatNameText {
+    cursor: text;
 
-    &:focus-visible {
-      opacity: 1;
-    }
-
-    // There's no hover to show it.
-    @media (hover: none) {
-      opacity: 0.6;
+    &:hover, &:focus-visible {
+      border-color: $dt-gray;
+      outline: none;
     }
   }
 
   .floatNameInput {
     width: auto;
-    min-width: 0;
-    max-width: 100%;
-    padding: 1px 4px;
-    background: $dt-gray-dark;
-    border: 1px solid $dt-gray;
-    border-radius: 4px;
+    background: $dt-gray-darker;
     color: $dt-gray-light;
-    font: inherit;
     outline: none;
 
     &:focus {
-      border-color: $dt-gray-medium;
+      border-color: $dt-purple;
     }
 
     &[aria-invalid="true"] {
@@ -615,10 +616,4 @@ div#animationControls {
   max-width: 280px;
   padding: 6px 10px;
   font-size: 12px;
-}
-
-.rowHead:hover, .sliderRow:hover {
-  .renameFloat {
-    opacity: 1;
-  }
 }

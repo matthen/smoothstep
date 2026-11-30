@@ -1,7 +1,6 @@
-// An iFloat's name in the Timeline and Sliders tabs, which a double-click or its pencil renames in the code.
-import { ActionIcon, Popover, Tooltip } from '@mantine/core';
+// An iFloat's name in the Timeline and Sliders tabs, which a click renames in the code.
+import { Popover } from '@mantine/core';
 import { useState } from 'react';
-import { TbPencil } from 'react-icons/tb';
 
 // Names the `row`th iFloat in the code, or clears its name for "", or says why it can't.
 export type FloatRenamer = (row: number, name: string) => string | null;
@@ -43,7 +42,9 @@ export default function FloatName({row, name, className = "", onRename}: Props) 
           <Popover.Target>
             <input
               className="floatNameInput" value={draft} placeholder={`iFloat${row}`} aria-label={`Name for iFloat${row}`}
-              aria-invalid={error !== null} spellCheck={false} autoComplete="off" size={Math.max(6, draft.length + 1)}
+              aria-invalid={error !== null} spellCheck={false} autoComplete="off"
+              // As wide as its text (the font is monospaced), so the column doesn't jump when it opens.
+              style={{width: `calc(${(draft || `iFloat${row}`).length}ch + 10px)`}}
               autoFocus onFocus={event => event.currentTarget.select()}
               onChange={event => {
                 setDraft(event.currentTarget.value);
@@ -69,20 +70,21 @@ export default function FloatName({row, name, className = "", onRename}: Props) 
       </div>
     );
   }
+  if (!onRename) {
+    return (
+      <div className={"floatNameEdit " + className}>
+        <span className="floatNameText" title={name ? `iFloat${row}` : undefined}>{shown}</span>
+      </div>
+    );
+  }
   return (
     <div className={"floatNameEdit " + className}>
-      <span
-        className="floatNameText" title={name ? `iFloat${row}` : undefined}
-        onDoubleClick={onRename && start}
+      <button
+        type="button" className="floatNameText" title={name ? `iFloat${row}` : undefined}
+        aria-label={`Rename ${shown}`} onClick={start}
       >
         {shown}
-      </span>
-      {onRename &&
-        <Tooltip label="Rename (or double-click the name)" openDelay={300}>
-          <ActionIcon className="renameFloat" size="xs" variant="subtle" color="gray" aria-label={`Rename ${shown}`} onClick={start}>
-            <TbPencil />
-          </ActionIcon>
-        </Tooltip>}
+      </button>
     </div>
   );
 }

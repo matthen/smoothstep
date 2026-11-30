@@ -285,15 +285,14 @@ test("a row's label names its iFloat in the code with a #define, renames it, and
   const label = page.locator(".rowLabel").nth(1);
   const box = page.getByRole("textbox", {name: "Name for iFloat1"});
 
-  // A double-click names it, adding the #define and using the name.
-  await label.locator(".floatNameText").dblclick();
+  // Clicking the name and typing one names it, adding the #define and using the name.
+  await label.locator(".floatNameText").click();
   await box.fill("red");
   await box.press("Enter");
   await expect(label).toHaveText("red");
   await expect.poll(() => editorCode(page)).toBe("#define red iFloat1\n\n" + code.replace("iFloat1", "red"));
 
   // A name that's taken says why, and Escape leaves it as it was.
-  await label.hover();
   await page.getByRole("button", {name: "Rename red"}).click();
   await box.fill("iTime");
   await box.press("Enter");
@@ -302,7 +301,7 @@ test("a row's label names its iFloat in the code with a #define, renames it, and
   await expect(label).toHaveText("red");
 
   // Renaming changes the #define and its uses, and undo in the editor puts them back in one step.
-  await label.locator(".floatNameText").dblclick();
+  await label.locator(".floatNameText").click();
   await box.fill("redness");
   await box.press("Enter");
   await expect(label).toHaveText("redness");
@@ -313,7 +312,7 @@ test("a row's label names its iFloat in the code with a #define, renames it, and
   await expect.poll(() => editorCode(page)).toBe("#define red iFloat1\n\n" + code.replace("iFloat1", "red"));
 
   // Clearing the name takes the #define out.
-  await label.locator(".floatNameText").dblclick();
+  await label.locator(".floatNameText").click();
   await box.fill("");
   await box.press("Enter");
   await expect(label).toHaveText("iFloat1");
@@ -330,7 +329,7 @@ test("the name box keeps typed keys from the timeline and playback, still saves 
   const label = page.locator(".rowLabel").nth(1);
   const box = page.getByRole("textbox", {name: "Name for iFloat1"});
 
-  await label.locator(".floatNameText").dblclick();
+  await label.locator(".floatNameText").click();
   await box.pressSequentially("ab cd");
   await box.press("Backspace");
   await box.press("Delete");

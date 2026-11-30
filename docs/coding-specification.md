@@ -53,8 +53,8 @@ or tap the preview to see its size. A render draws at the size you choose.
 ## Naming the timeline's numbers
 
 Give an `iFloat` a name with `#define`, as in `#define radius iFloat1`, and its row on the timeline
-and its slider show that name. You can also name it from there: double-click the name, or click the
-pencil beside it, then type a new name and press `Enter`. `Esc`, or clicking away, leaves it as it was.
+and its slider show that name. You can also name it from there: click the name, type a new one and
+press `Enter`. `Esc`, or clicking away, leaves it as it was.
 
 If there's no `#define` for it yet, one is added at the top of shared.glsl, after any comments. Without
 shared.glsl, it goes at the top of each shader tab that uses the `iFloat`, or of Image.glsl if none
