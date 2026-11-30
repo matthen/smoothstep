@@ -7,6 +7,7 @@ import {usePhone} from "../app/layout/usePhone";
 import type {Variable} from "../lib/document";
 import {valueRange} from "./curves";
 import {durationDSecs, maxTimeFor, ROW_HEIGHT} from "./geometry";
+import FloatName, {type FloatRenamer} from "./FloatName";
 import {awaitingEnd, shownCreating} from "./gestures";
 import type {Rows} from "./gestures";
 import {keyAction, shortcutsAllowed} from "./keys";
@@ -27,6 +28,8 @@ export interface TimelineProps {
   variables: Variable[];
   // What the code calls each variable with #define, if anything (see names.ts).
   names?: (string | null)[];
+  // Renames a variable in the code, from its row's label.
+  onRename?: FloatRenamer;
   // The variables' values at a time, as the canvas is drawn with them.
   valuesAt(time: number): number[];
   onVariablesChange(variables: Variable[]): void;
@@ -155,7 +158,7 @@ export default function Timeline(props: TimelineProps) {
           <div className="labels" ref={labelsRef}>
             {variables.slice(0, rowCount).map((variable, row) => (
               <div key={row} className={"rowHead" + (variable.transitions.length > 0 ? " animated" : "")}>
-                <div className="rowLabel" title={name(row) ? `iFloat${row}` : undefined}>{name(row) ?? "iFloat" + row}</div>
+                <FloatName className="rowLabel" row={row} name={name(row)} onRename={props.onRename} />
                 <RowValue playhead={playhead} valuesAt={valuesAt} row={row} />
               </div>
             ))}

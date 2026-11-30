@@ -336,9 +336,6 @@ div#animationControls {
       flex: 1;
       min-width: 0;
       max-width: 160px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       color: $dt-gray-medium;
 
       @include phone {
@@ -555,5 +552,73 @@ div#animationControls {
   }
   to {
     width: 120px;
+  }
+}
+
+// An iFloat's name, in the timeline and the sliders, with a pencil that shows on hover to rename it.
+.floatNameEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  vertical-align: bottom;
+
+  .floatNameText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;
+  }
+
+  .renameFloat {
+    flex: none;
+    opacity: 0;
+
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    // There's no hover to show it.
+    @media (hover: none) {
+      opacity: 0.6;
+    }
+  }
+
+  .floatNameInput {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 1px 4px;
+    background: $dt-gray-dark;
+    border: 1px solid $dt-gray;
+    border-radius: 4px;
+    color: $dt-gray-light;
+    font: inherit;
+    outline: none;
+
+    &:focus {
+      border-color: $dt-gray-medium;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: $dt-red;
+    }
+
+    &::placeholder {
+      color: rgba($dt-gray-medium, 0.6);
+    }
+  }
+}
+
+// Why a name can't be used, under its box.
+.floatNameError {
+  max-width: 280px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.rowHead:hover, .sliderRow:hover {
+  .renameFloat {
+    opacity: 1;
   }
 }

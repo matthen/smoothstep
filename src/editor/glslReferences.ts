@@ -92,7 +92,7 @@ const RESERVED = new Set((
   'superp input output sizeof cast namespace using true false'
 ).split(' '));
 
-const isValidName = (name: string) => /^[A-Za-z_]\w*$/.test(name);
+export const isValidName = (name: string) => /^[A-Za-z_]\w*$/.test(name);
 
 // Whether GLSL already means something by `name`: a keyword, type or built-in.
 export function isGlslWord(name: string): boolean {

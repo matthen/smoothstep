@@ -14,6 +14,7 @@ import { useInputWarnings } from '../../console/useInputWarnings';
 import type { useConsoleLog } from '../../console/useConsoleLog';
 import type { useDocument } from './useDocument';
 import type { useProbe } from '../../render/useProbe';
+import { applyFloatRename } from '../../timeline/renameFloat';
 import { usePickerDrag } from './usePickerDrag';
 
 interface Options {
@@ -92,8 +93,17 @@ export function useBuilds({docState, canvasRef, tabs, probe, log, showTip, tutor
     showTip({kind: "built", ok: result.ok, code, edited: builtCode !== docState.openedCode});
   };
 
+  // Names an iFloat from the timeline or sliders by editing the code, which builds again if it was built.
+  const renameFloat = (row: number, name: string, apply: boolean) => {
+    const problem = applyFloatRename(tabs.glslTabs(), row, name, apply);
+    if (apply && problem === null && allBuilt) {
+      setBuildQueued(true);
+    }
+    return problem;
+  };
+
   return {
     build, queueBuild: () => setBuildQueued(true), showExpression, onCodeChange, onEditorView, onLayerStatus, onBuilt,
-    onPickerEdit: pickerDrag.onPickerEdit, onPickerRelease: pickerDrag.onPickerRelease,
+    onPickerEdit: pickerDrag.onPickerEdit, onPickerRelease: pickerDrag.onPickerRelease, renameFloat,
   };
 }

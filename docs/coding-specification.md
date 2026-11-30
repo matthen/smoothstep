@@ -50,6 +50,20 @@ takes up, so it's sharp, and `iResolution` is that bigger size. If the animation
 that size, the preview drops back to one pixel per screen pixel until the next build. Hover over
 or tap the preview to see its size. A render draws at the size you choose.
 
+## Naming the timeline's numbers
+
+Give an `iFloat` a name with `#define`, as in `#define radius iFloat1`, and its row on the timeline
+and its slider show that name. You can also name it from there: double-click the name, or click the
+pencil beside it, then type a new name and press `Enter`. `Esc` leaves it as it was.
+
+If there's no `#define` for it yet, one is added at the top of shared.glsl, after any comments. Without
+shared.glsl, it goes at the top of each shader tab that uses the `iFloat`, or of Image.glsl if none
+does. Uses of `iFloat1` in those
+tabs change to the new name. If there is a `#define`, the new name replaces the old one everywhere it's
+used, in every shader tab, as `F2` does in the editor. A name can't be one GLSL or smoothstep.io already
+uses, like `float` or `iTime`, or one your code already has. Clear the name to take the `#define` out
+and go back to `iFloat1`. `Mod + Z` in a code tab undoes the change in that tab.
+
 ## Textures
 
 `texture(iTexture0, uv)` reads a texture's colour at `uv`, which runs from 0 to 1 across the
