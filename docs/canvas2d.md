@@ -272,8 +272,8 @@ import { Delaunay } from 'd3-delaunay';
 | [simplex-noise](https://github.com/jwagner/simplex-noise.js) | Smooth noise in 2D, 3D and 4D | MIT |
 | [d3-delaunay](https://github.com/d3/d3-delaunay) | Delaunay triangulations and Voronoi diagrams | ISC |
 
-Each import goes on one line. You can import the whole library (`import planck from "planck"` or
-`import * as planck from "planck"`) or names from it (`import {Delaunay} from "d3-delaunay"`).
+You can import the whole library (`import planck from 'planck'` or `import * as planck from 'planck'`)
+or names from it (`import { Delaunay } from 'd3-delaunay'`). A long list of names can go over several lines.
 Other libraries can't be imported. The libraries are part of smoothstep.io, so they work offline.
 
 This example drops a ball onto the floor with planck.js. The world is made in `setup`, so it starts

@@ -71,51 +71,75 @@ function declarations(clause: string, read: string): string[] | null {
   return out;
 }
 
-// Reads the import lines at the top of a layer's code. Only comments and blank lines may come
-// before or between them.
+// An import that starts on line `start`, as one line, and the line it ends on. Prettier puts the names of a long
+// named import on lines of their own, between `import {` and `} from '...'`.
+function importAt(lines: readonly string[], start: number): {text: string; end: number} {
+  let text = lines[start]!, end = start;
+  if (!/^\s*import\s+(?:[\w$]+\s*,\s*)?\{[^}]*$/.test(text)) {
+    return {text, end};
+  }
+  text = text.replace(/\/\/.*$/, "");
+  while (end + 1 < lines.length && /^[\w$\s,]*(?:\}.*)?$/.test(lines[end + 1]!.replace(/\/\/.*$/, ""))) {
+    end++;
+    text += " " + lines[end]!.replace(/\/\/.*$/, "").trim();
+    if (text.includes("}")) {
+      break;
+    }
+  }
+  return {text, end};
+}
+
+// What an import, as one line, declares, and the library it reads, or an error.
+function readImport(text: string): {library: string; declared: string[]} | {error: string} {
+  const match = IMPORT_LINE.exec(text);
+  if (!match) {
+    return {error: text.includes("{") && !text.includes("}") ?
+      "This import's { needs a } after the names, like: import { Delaunay } from 'd3-delaunay';" :
+      "Imports are written like: import planck from 'planck';"};
+  }
+  const library = libraryNamed(match[3]!);
+  if (!library) {
+    return {error: `There's no built-in library called "${match[3]}". ` +
+      "The libraries are " + LIBRARIES.map(l => l.name).join(", ") + "."};
+  }
+  const read = `__smoothstep.lib(${JSON.stringify(library.name)})`;
+  const declared = match[1] === undefined ? [] : declarations(match[1], read);
+  if (!declared) {
+    return {error: "Imports are written like: import planck from 'planck';"};
+  }
+  return {library: library.name, declared: declared.length > 0 ? [`const ${declared.join(", ")};`] : [read + ";"]};
+}
+
+// Reads the imports at the top of a layer's code. Only comments and blank lines may come before or between them.
 export function parseImports(code: string): ParsedImports {
   const lines = code.split("\n");
   const libraries: string[] = [];
   const errors: LineError[] = [];
   let inComment = false;
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    const trimmed = line.trim();
-    if (inComment) {
+    const trimmed = lines[i]!.trim();
+    if (inComment || trimmed.startsWith("/*")) {
       inComment = !trimmed.includes("*/");
       continue;
     }
     if (trimmed === "" || trimmed.startsWith("//")) {
       continue;
     }
-    if (trimmed.startsWith("/*")) {
-      inComment = !trimmed.includes("*/");
-      continue;
-    }
-    const match = IMPORT_LINE.exec(line);
-    if (!match) {
-      if (/^import\b/.test(trimmed)) {
-        errors.push({line: i, message: "Imports are written on one line, like: import planck from 'planck';"});
-        continue;
-      }
+    if (!/^import\b/.test(trimmed)) {
       break;
     }
-    const library = libraryNamed(match[3]!);
-    if (!library) {
-      errors.push({line: i, message: `There's no built-in library called "${match[3]}". ` +
-        "The libraries are " + LIBRARIES.map(l => l.name).join(", ") + "."});
-      continue;
+    const {text, end} = importAt(lines, i);
+    const read = readImport(text);
+    if ("error" in read) {
+      errors.push({line: i, message: read.error});
+    } else {
+      if (!libraries.includes(read.library)) {
+        libraries.push(read.library);
+      }
+      // The import's other lines are left blank, so line numbers hold.
+      lines.splice(i, end - i + 1, ...read.declared, ...Array<string>(end - i).fill(""));
     }
-    const read = `__smoothstep.lib(${JSON.stringify(library.name)})`;
-    const declared = match[1] === undefined ? [] : declarations(match[1], read);
-    if (!declared) {
-      errors.push({line: i, message: "Imports are written like: import planck from 'planck';"});
-      continue;
-    }
-    if (!libraries.includes(library.name)) {
-      libraries.push(library.name);
-    }
-    lines[i] = declared.length > 0 ? `const ${declared.join(", ")};` : read + ";";
+    i = end;
   }
   return {code: lines.join("\n"), libraries, errors};
 }
