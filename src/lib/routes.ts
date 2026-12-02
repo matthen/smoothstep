@@ -110,7 +110,11 @@ export function routeSource(route: Route): {url: string; label: string} | null {
     return {url: "https://gist.github.com/" + route.id, label: "Open the gist on GitHub"};
   }
   if (route.kind === "url" && /^https?:\/\//i.test(route.url)) {
-    return {url: route.url, label: "Open the file on " + new URL(route.url).host};
+    try {
+      return {url: route.url, label: "Open the file on " + new URL(route.url).host};
+    } catch {
+      return null;
+    }
   }
   return null;
 }

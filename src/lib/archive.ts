@@ -172,6 +172,15 @@ export function download({blob, filename}: DownloadableFile): void {
 
 // Export.
 
+// The compact form, or the record as stored when it's too malformed for that, so one bad record can't sink a backup.
+function exportedJSON(doc: AnimationDocument): unknown {
+  try {
+    return documentJSON(doc);
+  } catch {
+    return doc;
+  }
+}
+
 export async function animationFile(record: StoredDocument): Promise<DownloadableFile> {
   const images: Record<string, {filename: string; width: number; height: number; duration?: number; data: string}> = {};
   for (const imageId of userImageIds(record.json)) {
@@ -212,7 +221,7 @@ export async function exportAll(): Promise<DownloadableFile & {count: number}> {
       id: doc.id, title: doc.title, created: iso(doc.created), modified: iso(doc.modified),
       file: "animations/" + doc.id + ".json",
     };
-    files.add(entry.file!, strToU8(JSON.stringify(documentJSON(doc.json), null, 2)));
+    files.add(entry.file!, strToU8(JSON.stringify(exportedJSON(doc.json), null, 2)));
     const thumbnail = validThumbnail(doc.thumbnail);
     if (thumbnail) {
       entry.thumbnail = "thumbnails/" + doc.id + ".png";

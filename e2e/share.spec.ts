@@ -115,10 +115,13 @@ test("opens an animation file from a URL with its images, and keeps them once sa
 
 test("File → Import adds a gist to your animations and opens it, once", async ({page, context}) => {
   await offline(context);
-  // Written as the app writes it, with only the slots in use.
+  // Written as the app writes it, with only the slots in use; read by position, iTexture3 and iFloat5 would be empty.
   const file = animationFile();
-  const {title, code, duration, aspectRatio, textures} = file.document;
-  const compact = {...file, document: {title, code, duration, aspectRatio, textures: textures.slice(0, 1)}};
+  const {title, duration, aspectRatio} = file.document;
+  const code = TEXTURE_SHADER.replace("texture(iTexture0, uv)", "texture(iTexture3, uv) * iFloat5");
+  const compact = {...file, document: {title, code, duration, aspectRatio,
+    textures: [{id: "iTexture3", url: "0a1b2c3d4e5f", isUserUploaded: true}],
+    variables: [{id: "iFloat5", transitions: [{startDSecs: 0, endDSecs: 40, startValue: 1, endValue: 1, type: "linear"}]}]}};
   await serve(page, "https://api.github.com/gists/abc123", {files: {
     "magenta.smoothstep.json": {filename: "magenta.smoothstep.json", content: JSON.stringify(compact)},
   }});
