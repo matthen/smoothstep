@@ -69,25 +69,28 @@ describe("rows", () => {
 });
 
 describe("snapping", () => {
-  it("starts and ends a new transition at the tenth of a second nearest the pointer, before or after it", () => {
-    for (const scale of [10, 40, 100, MAX_PX_PER_SECOND]) {
-      for (const seconds of [0.05, 1.23, 2.1, 7.99]) {
-        const x = timeToX(seconds, scale);
-        for (const snapped of [hoverStartDSecs(x, scale), hoverEndDSecs(x, 0, scale)]) {
-          expect(Number.isInteger(snapped)).toBe(true);
-          expect(Math.abs(snapped / 10 - seconds)).toBeLessThanOrEqual(0.05 + 1e-9);
-        }
+  it("starts a new transition at a tenth of a second at or before the pointer", () => {
+    for (const scale of [10, 40, 100]) {
+      for (const seconds of [0, 0.05, 1.23, 2.1, 7.99]) {
+        const start = hoverStartDSecs(timeToX(seconds, scale), scale);
+        expect(Number.isInteger(start)).toBe(true);
+        expect(start / 10).toBeLessThanOrEqual(seconds + 1e-9);
+        expect(seconds - start / 10).toBeLessThan(0.2);
       }
     }
   });
 
-  it("snaps a pointer just past halfway between two tenths to the later one, and just before to the earlier", () => {
-    const scale = 100;
-    const halfway = timeToX(4.25, scale);
-    expect(hoverEndDSecs(halfway + 1, 21, scale)).toBe(43);
-    expect(hoverEndDSecs(halfway - 1, 21, scale)).toBe(42);
-    expect(hoverStartDSecs(halfway + 1, scale)).toBe(43);
-    expect(hoverStartDSecs(halfway - 1, scale)).toBe(42);
+  it("ends a new transition at the tenth of a second nearest the pointer, before or after it", () => {
+    for (const scale of [10, 40, 100, MAX_PX_PER_SECOND]) {
+      for (const seconds of [0.15, 1.23, 2.1, 7.99]) {
+        const end = hoverEndDSecs(timeToX(seconds, scale), 0, scale);
+        expect(Number.isInteger(end)).toBe(true);
+        expect(Math.abs(end / 10 - seconds)).toBeLessThanOrEqual(0.05 + 1e-9);
+      }
+    }
+    const halfway = timeToX(4.25, 100);
+    expect(hoverEndDSecs(halfway + 1, 21, 100)).toBe(43);
+    expect(hoverEndDSecs(halfway - 1, 21, 100)).toBe(42);
   });
 
   it("keeps a new transition at least 0.1s long, and starting at 0 or later", () => {

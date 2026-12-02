@@ -40,9 +40,15 @@ export function rowAt(y: number, numRows: number): number | null {
   return row;
 }
 
-// Where a new transition starts when the pointer is at x: the nearest tenth of a second.
+// Up to 2px of slack when snapping the pointer to a tenth of a second, less when tenths are narrow.
+function slack(pxPerSecond: number): number {
+  return Math.min(2, pxPerSecond / 20);
+}
+
+// Where a new transition starts when the pointer is at x, snapped to a tenth of a second at or before it,
+// so the hover box sits under the pointer.
 export function hoverStartDSecs(x: number, pxPerSecond: number): number {
-  return Math.max(0, Math.round(x * 10 / pxPerSecond));
+  return Math.max(0, Math.floor((x - slack(pxPerSecond)) * 10 / pxPerSecond));
 }
 
 // Where a transition being created ends when the pointer is at x: the nearest tenth of a second,

@@ -19,7 +19,8 @@ const x = (dsecs: number) => timeToX(dsecs / 10, PPS);
 const y = (row: number) => row * ROW_HEIGHT + (ROW_BAND_TOP + ROW_BAND_BOTTOM) / 2;
 
 function press(dsecs: number, row: number, byTouch: boolean): Creating {
-  const gesture = startCreating(rows, x(dsecs), y(row), byTouch);
+  // Presses land mid-tenth, since a start rounds down to the tick at or before the pointer.
+  const gesture = startCreating(rows, x(dsecs + 0.5), y(row), byTouch);
   if (!gesture) {
     throw new Error("no room to start a transition");
   }
@@ -118,7 +119,7 @@ describe("adding a transition on a touch screen", () => {
 describe("where a transition can start and end", () => {
   it("starts only where there's room for one", () => {
     expect(startCreating(rows, x(50), y(1), false)).toBeNull();
-    expect(startCreating(rows, x(rows.maxDSecs), y(0), false)).toBeNull();
+    expect(startCreating(rows, x(rows.maxDSecs + 0.5), y(0), false)).toBeNull();
     expect(startCreating(rows, x(10), y(rows.transitions.length), false)).toBeNull();
     expect(startCreating(rows, x(10), y(1), false)).not.toBeNull();
   });

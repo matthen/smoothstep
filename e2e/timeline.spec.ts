@@ -125,7 +125,7 @@ test("transitions are dragged out, drawn with their curve, moved, resized and de
   await expect(page.locator(".properties .hint").first()).toHaveText("Click or drag in a row to add a transition.");
 
   // Drag along a row to add a transition.
-  const from = await at(page, 1, 2);
+  const from = await at(page, 1, 2.05);
   const to = await at(page, 1, 5);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -195,7 +195,7 @@ test("a transition clicked twice keeps its start while the pointer wanders over 
   await page.goto("./#new");
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
-  const start = await at(page, 1, 1);
+  const start = await at(page, 1, 1.05);
   await page.mouse.click(start.x, start.y);
   const back = await at(page, 1, 3);
   await page.mouse.move(back.x, ruler.y + 10, {steps: 4});
@@ -206,7 +206,7 @@ test("a transition clicked twice keeps its start while the pointer wanders over 
   await expect.poll(() => transitionTimes(page)).toBe("1 — 3");
 
   // A second click on the ruler sets the end there, rather than seeking.
-  const next = await at(page, 2, 4);
+  const next = await at(page, 2, 4.05);
   await page.mouse.click(next.x, next.y);  // Deselects the first.
   await page.mouse.click(next.x, next.y);
   const end = await at(page, 2, 6);

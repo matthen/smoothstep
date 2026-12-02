@@ -78,13 +78,13 @@ test("on a phone, the panes switch and a transition can be added with two taps",
   const fitted = await scale();
   const row = await page.locator(".timeArea .variableRow").nth(1).boundingBox();
   // Touches can't hover, so the first tap marks the start and the second the end.
-  await page.touchscreen.tap(row!.x + 1.03 * fitted, row!.y + 10);
+  await page.touchscreen.tap(row!.x + 1.07 * fitted, row!.y + 10);
   await page.touchscreen.tap(row!.x + 4.12 * fitted, row!.y + 10);
   await expect.poll(() => transitionTimes(page)).toBe("1 — 4.1");
 
   // Tapping an existing transition abandons a half-made one and selects it.
   await timeArea.tap({position: {x: 10, y: 5}});
-  await page.touchscreen.tap(row!.x + 1.03 * fitted, row!.y + 38);
+  await page.touchscreen.tap(row!.x + 1.07 * fitted, row!.y + 38);
   await page.locator(".timeArea .transition.selected, .timeArea .transition").first().tap();
   await expect(page.locator(".timeArea .transition:not(.hover)")).toHaveCount(1);
   await expect.poll(() => transitionTimes(page)).toBe("1 — 4.1");
