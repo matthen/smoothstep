@@ -41,13 +41,22 @@ const highlighter = tagHighlighter([
 ]);
 
 // Indents by one unit, as formatted code is: four spaces.
-const INDENT = '    ';
+export const INDENT = '    ';
 
 const insertIndent: Command = (view) => {
   if (view.state.selection.ranges.some((r) => !r.empty)) return indentMore(view);
   view.dispatch(view.state.replaceSelection(INDENT), { scrollIntoView: true, userEvent: 'input' });
   return true;
 };
+
+// Shift-Alt-F, found by the key's place: on a Mac, Shift-Option-F types Ï, so a keymap entry never sees an F.
+function formatKey(event: KeyboardEvent, callbacks: EditorCallbacks): boolean {
+  if ((event.code !== 'KeyF' && event.key.toLowerCase() !== 'f') || !event.shiftKey || !event.altKey || event.ctrlKey || event.metaKey) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  callbacks.onFormat?.();
+  return true;
+}
 
 export interface EditorCallbacks {
   onBuild(): void;
@@ -88,10 +97,6 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
     callbacks.onSave();
     return true;
   };
-  const format: Command = () => {
-    callbacks.onFormat?.();
-    return true;
-  };
   return [
     Prec.highest(keymap.of([
       // Stopped here so the app's own document-level shortcuts don't fire a second time.
@@ -100,7 +105,6 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
       { key: 'Ctrl-Enter', run: build, stopPropagation: true },
       { key: 'Mod-s', run: save, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-s', run: save, preventDefault: true, stopPropagation: true },
-      { key: 'Shift-Alt-f', run: format, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-/', run: toggleComment },
       { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertIndent(view) },
       { key: 'Shift-Tab', run: (view) => prevSnippetField(view) || indentSelection(view) },
@@ -108,6 +112,7 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
       { key: 'Shift-Mod-f', mac: 'Mod-Alt-f', run: openSearchPanel },
       { key: 'Shift-Mod-r', mac: 'Shift-Mod-Alt-f', run: replaceAll },
     ])),
+    Prec.highest(EditorView.domEventHandlers({keydown: (event) => formatKey(event, callbacks)})),
     lineNumbers(),
     highlightSpecialChars(),
     history(),
