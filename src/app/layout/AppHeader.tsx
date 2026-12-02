@@ -2,8 +2,8 @@
 import { ActionIcon, Badge, Button, Checkbox, Group, Kbd, Menu, Text, TextInput, Tooltip } from '@mantine/core';
 import { useRef } from 'react';
 import {
-  TbBook, TbBraces, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload, TbFile,
-  TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
+  TbBook, TbBraces, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload,
+  TbFile, TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
 } from 'react-icons/tb';
 
 import { asset, REPO_URL, TUTORIAL_HREF } from '../../lib/config';
