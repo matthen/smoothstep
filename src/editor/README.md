@@ -17,6 +17,11 @@ uniform without building. In that case the new code reaches the app once the pic
 `lineErrors.ts` shows compile errors under their lines. For some common GLSL mistakes, `quickFixes.ts` works out
 the edit that fixes one from the error's message and line, and the error gets a button that makes it.
 
+`format.ts` formats a tab's code. Each language's formatter is a chunk that loads on first use: `formatGlsl.ts` runs
+clang-format's WebAssembly build, with the style and a check that only the spacing changed in `glslFormat.ts`, and
+`formatJavaScript.ts` runs Prettier. `textDiff.ts` turns the result into small changes, so the cursor stays put and
+one undo takes it back.
+
 `highlight.ts` colours code outside the editor with the editor's `tok-*` classes, for the docs, the tutorial and code
 quoted in the app. The docs build also reads `canvas2dReference.ts` to write the Reference page. That build runs in
 Node, so the files it imports use `.ts` in their import paths. `tools/buildFunctions.py` makes `glslFunctions.json`,

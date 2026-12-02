@@ -80,7 +80,7 @@ const plainDirectives = new Set(['version', 'extension', 'pragma', 'line', 'erro
 // Directives followed by a macro's name.
 const namingDirectives = new Set(['define', 'undef', 'ifdef', 'ifndef']);
 
-const INDENT_UNIT = 2;
+const INDENT_UNIT = 4;
 const number = /^(?:0x[a-f\d]+|0b[01]+|(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(u|ll?|l|f)?/i;
 const isPunctuationChar = /[[\]{}(),;:.]/;
 const isOperatorChar = /[+\-*&%=<>!?|/]/;

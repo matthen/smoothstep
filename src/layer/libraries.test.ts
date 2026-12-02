@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { formatJavaScript } from '../editor/formatJavaScript';
 import { parseImports } from './libraries';
 
 // Runs the code parseImports gives with a stand-in for the worker's library loader, returning what
@@ -53,6 +54,25 @@ describe("parseImports", () => {
     expect(parsed.errors.map(e => e.line)).toEqual([1, 3]);
     expect(parsed.errors[0]!.message).toContain("planck");
     expect(parsed.libraries).toEqual(["planck"]);
+  });
+
+  it("reads a long import that formatting split over several lines, keeping the line numbers", async () => {
+    const code = await formatJavaScript(
+      "import {Engine, Render, Runner, Bodies, Composite, Constraint, Mouse, MouseConstraint, Events, Vector} " +
+      "from 'matter-js';\nfunction draw(ctx) {}\n");
+    expect(code.split("\n").length).toBeGreaterThan(4);
+    const parsed = parseImports(code);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.libraries).toEqual(["matter-js"]);
+    const lines = parsed.code.split("\n");
+    expect(lines[0]).toBe('const {Engine, Render, Runner, Bodies, Composite, Constraint, Mouse, MouseConstraint, ' +
+      'Events, Vector} = __smoothstep.lib("matter-js");');
+    expect(lines.indexOf("function draw(ctx) {}")).toBe(code.split("\n").indexOf("function draw(ctx) {}"));
+  });
+
+  it("says where a split import is missing its }", () => {
+    const parsed = parseImports("// Physics.\nimport {\n    Engine,\n    Bodies,\nfunction draw(ctx) {}\n");
+    expect(parsed.errors).toEqual([{line: 1, message: expect.stringContaining("needs a }") as unknown}]);
   });
 
   it("stops at the first line of code, so imports go at the top", () => {

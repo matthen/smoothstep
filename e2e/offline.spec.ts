@@ -8,7 +8,10 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
-import { addTab, canvasCenter, dismissAlert, docsPanel, expectCenter, MAGENTA, near, offline, OPEN_EDITOR, setCode, skipTour } from './helpers';
+import {
+  addTab, canvasCenter, dismissAlert, docsPanel, editorCode, expectCenter, MAGENTA, near, offline, OPEN_EDITOR, setCode,
+  skipTour,
+} from './helpers';
 
 test.use({serviceWorkers: "allow"});
 
@@ -121,6 +124,37 @@ test("textures and examples work offline once used, and others fail as they woul
   expect(await dismissAlert(page)).toMatch(/Couldn't download that example. You may be offline/);
   // The app logs the error it showed.
   expect(errors.filter(error => !error.includes("Couldn't download that example"))).toEqual([]);
+});
+
+test("the formatters' big files download only when first used, and then work offline", async ({page, context}) => {
+  const errors = await offline(context);
+  await page.goto("./#new");
+  await waitForWorker(page);
+  // The small chunks that load them are precached, as they change with each release.
+  const formatterFiles = async () => (await cachedFiles(page)).filter(path => /clang-format|prettier/.test(path));
+  expect(await formatterFiles()).toEqual([]);
+
+  await page.reload();
+  await setCode(page, "void mainImage(out vec4 c,in vec2 p){c=vec4(1);}");
+  await page.keyboard.press("Shift+Alt+F");
+  await expect.poll(() => editorCode(page)).toBe("void mainImage(out vec4 c, in vec2 p) {\n    c = vec4(1);\n}");
+  await addTab(page, "Add the Canvas2D layer");
+  await setCode(page, "function draw(ctx){clear(ctx)}");
+  await page.keyboard.press("Shift+Alt+F");
+  await expect.poll(() => editorCode(page)).toBe("function draw(ctx) {\n    clear(ctx);\n}\n");
+  expect((await formatterFiles()).some(path => /\.wasm\?/.test(path))).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator(OPEN_EDITOR)).toBeVisible();
+  await setCode(page, "void mainImage(out vec4 c,in vec2 p){c=vec4(0);}");
+  await page.keyboard.press("Shift+Alt+F");
+  await expect.poll(() => editorCode(page)).toBe("void mainImage(out vec4 c, in vec2 p) {\n    c = vec4(0);\n}");
+  await addTab(page, "Add the Canvas2D layer");
+  await setCode(page, "function draw(ctx){clear(ctx)}");
+  await page.keyboard.press("Shift+Alt+F");
+  await expect.poll(() => editorCode(page)).toBe("function draw(ctx) {\n    clear(ctx);\n}\n");
+  expect(errors).toEqual([]);
 });
 
 const TYPES: Record<string, string> = {

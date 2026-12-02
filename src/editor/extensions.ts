@@ -13,6 +13,7 @@ import {
 } from '@codemirror/view';
 import { tagHighlighter, tags as t } from '@lezer/highlight';
 import { glslCompletionSource } from './completion';
+import { editedSinceFormat } from './format';
 import { glslLanguage } from './glslLanguage';
 import { codeTabs, definitionElsewhere, goToDefinitionExtension, type CodeTabs, type DefinitionElsewhere } from './goToDefinition';
 import { lineErrors } from './lineErrors';
@@ -39,15 +40,29 @@ const highlighter = tagHighlighter([
   { tag: t.operator, class: 'tok-operator' },
 ]);
 
-const insertTwoSpaces: Command = (view) => {
+// Indents by one unit, as formatted code is: four spaces.
+export const INDENT = '    ';
+
+const insertIndent: Command = (view) => {
   if (view.state.selection.ranges.some((r) => !r.empty)) return indentMore(view);
-  view.dispatch(view.state.replaceSelection('  '), { scrollIntoView: true, userEvent: 'input' });
+  view.dispatch(view.state.replaceSelection(INDENT), { scrollIntoView: true, userEvent: 'input' });
   return true;
 };
+
+// Shift-Alt-F, found by the key's place: on a Mac, Shift-Option-F types Ï, so a keymap entry never sees an F.
+function formatKey(event: KeyboardEvent, callbacks: EditorCallbacks): boolean {
+  if ((event.code !== 'KeyF' && event.key.toLowerCase() !== 'f') || !event.shiftKey || !event.altKey || event.ctrlKey || event.metaKey) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  callbacks.onFormat?.();
+  return true;
+}
 
 export interface EditorCallbacks {
   onBuild(): void;
   onSave(): void;
+  // Shift-Alt-F, as in VS Code.
+  onFormat?(): void;
   // After an error's button inserts the missing draw or mainImage.
   onFixed?(): void;
   // For going to a definition in another tab.
@@ -91,15 +106,17 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
       { key: 'Mod-s', run: save, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-s', run: save, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-/', run: toggleComment },
-      { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertTwoSpaces(view) },
+      { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertIndent(view) },
       { key: 'Shift-Tab', run: (view) => prevSnippetField(view) || indentSelection(view) },
       { key: 'Alt-g', run: gotoLine },
       { key: 'Shift-Mod-f', mac: 'Mod-Alt-f', run: openSearchPanel },
       { key: 'Shift-Mod-r', mac: 'Shift-Mod-Alt-f', run: replaceAll },
     ])),
+    Prec.highest(EditorView.domEventHandlers({keydown: (event) => formatKey(event, callbacks)})),
     lineNumbers(),
     highlightSpecialChars(),
     history(),
+    editedSinceFormat,
     drawSelection(),
     indentOnInput(),
     // JavaScript brings its own highlighting and click helpers.
@@ -121,8 +138,8 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
     search({ top: true }),
     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap]),
     EditorView.lineWrapping,
-    EditorState.tabSize.of(2),
-    indentUnit.of('  '),
+    EditorState.tabSize.of(4),
+    indentUnit.of(INDENT),
     tooltips({ parent: document.body }),
     links(),
     lineErrors({ onFixed: () => callbacks.onFixed?.() }),
