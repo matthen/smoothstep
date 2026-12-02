@@ -156,14 +156,15 @@ describe('tokenizeGlsl', () => {
 
 describe('glsl indentation', () => {
   const indentAt = (doc: string) => {
-    const state = EditorState.create({ doc, extensions: [glslLanguage, indentUnit.of('  ')] });
+    const state = EditorState.create({ doc, extensions: [glslLanguage, indentUnit.of('    ')] });
     return getIndentation(state, doc.length);
   };
 
-  it('indents blocks and continued statements like the old mode', () => {
-    expect(indentAt('void main() {\n')).toBe(2);
-    expect(indentAt('void main() {\n  if (x)\n')).toBe(4);
-    expect(indentAt('void main() {\n  x = 1.;\n')).toBe(2);
-    expect(indentAt('void main() {\n  f(a,\n')).toBe(4);
+  it('indents blocks and continued statements by four spaces, as formatted code is', () => {
+    expect(indentAt('void main() {\n')).toBe(4);
+    expect(indentAt('void main() {\n    if (x)\n')).toBe(8);
+    expect(indentAt('void main() {\n    x = 1.;\n')).toBe(4);
+    // An open bracket's arguments line up after it.
+    expect(indentAt('void main() {\n    f(a,\n')).toBe(6);
   });
 });

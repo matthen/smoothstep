@@ -92,7 +92,7 @@ function bundledCode(): [string, string][] {
     [...text.matchAll(/```\w*\n([\s\S]*?)```/g)].map((m): [string, string] => [path, m[1]!]));
   return [
     ...[DEFAULT_CODE, NEW_CANVAS_CODE, SHARED_PLACEHOLDER, newBufferCode(0)].map((c): [string, string] => ["starter code", c]),
-    ...snippetTemplates().map((c): [string, string] => ["snippets", c]),
+    ...snippetTemplates().map(({template}): [string, string] => ["snippets", template]),
     ...Object.values(tutorialShaders).map((c): [string, string] => ["tutorial", c]),
     ...examples, ...docsCode,
   ];

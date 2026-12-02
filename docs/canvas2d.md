@@ -28,14 +28,14 @@ The code has two functions:
 
 ```js
 // Runs once after each build, before the first draw. Optional.
-function setup({width, height, resolution, duration, floats, textures}) {
-  return {sides: 5};
+function setup({ width, height, resolution, duration, floats, textures }) {
+    return { sides: 5 };
 }
 
 // Runs once per step.
-function draw(ctx, {time, frame, duration, width, height, resolution, floats, textures, data}) {
-  clear(ctx);
-  ctx.fillText("Time: " + time.toFixed(1), 60, 110);
+function draw(ctx, { time, frame, duration, width, height, resolution, floats, textures, data }) {
+    clear(ctx);
+    ctx.fillText('Time: ' + time.toFixed(1), 60, 110);
 }
 ```
 
@@ -79,11 +79,11 @@ layer can remember things, like a buffer can:
 let count = 0;
 
 function setup() {
-  count = 0;
+    count = 0;
 }
 
-function draw(ctx, {time}) {
-  count++;
+function draw(ctx, { time }) {
+    count++;
 }
 ```
 
@@ -108,23 +108,23 @@ The canvas keeps what's drawn on it between steps. To start each step with an em
 it at the top of `draw`:
 
 ```js
-clear(ctx);           // Clear to transparent, so the image shows through.
-clear(ctx, "black");  // Clear to a colour.
+clear(ctx); // Clear to transparent, so the image shows through.
+clear(ctx, 'black'); // Clear to a colour.
 ```
 
 Leave out `clear` and every step draws over the last, so a moving dot leaves a trail. For trails
 that fade away, rub out a little of the canvas each step:
 
 ```js
-function draw(ctx, {time, width, height}) {
-  ctx.globalCompositeOperation = "destination-out";  // Draws transparency.
-  ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-  ctx.fillRect(0, 0, width, height);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = "white";
-  ctx.beginPath();
-  ctx.arc(width / 2 + 400 * Math.cos(time), height / 2 + 300 * Math.sin(2 * time), 20, 0, 2 * Math.PI);
-  ctx.fill();
+function draw(ctx, { time, width, height }) {
+    ctx.globalCompositeOperation = 'destination-out'; // Draws transparency.
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(width / 2 + 400 * Math.cos(time), height / 2 + 300 * Math.sin(2 * time), 20, 0, 2 * Math.PI);
+    ctx.fill();
 }
 ```
 
@@ -134,10 +134,10 @@ Text can use the same fonts as the font textures: Inter, Arimo, Exo 2, Tinos and
 Set the font the way you would for any canvas, with an optional weight:
 
 ```js
-ctx.font = "600 64px Inter";
-ctx.font = "40px Courier Prime";
-ctx.textAlign = "center";
-ctx.fillText("Hello", width / 2, height / 2);
+ctx.font = '600 64px Inter';
+ctx.font = '40px Courier Prime';
+ctx.textAlign = 'center';
+ctx.fillText('Hello', width / 2, height / 2);
 ```
 
 The fonts are part of smoothstep.io, so they work offline and in player files.
@@ -147,10 +147,10 @@ The fonts are part of smoothstep.io, so they work offline and in player files.
 `textures` holds the images and videos in the 8 texture slots, so you can draw them on the canvas:
 
 ```js
-function draw(ctx, {width, height, textures}) {
-  if (textures[0]) {
-    ctx.drawImage(textures[0], 0, 0, width, height);
-  }
+function draw(ctx, { width, height, textures }) {
+    if (textures[0]) {
+        ctx.drawImage(textures[0], 0, 0, width, height);
+    }
 }
 ```
 
@@ -166,19 +166,24 @@ the middle of the canvas, y goes up from -1 at the bottom to 1 at the top, and x
 scale.
 
 ```js
-function draw(ctx, {time}) {
-  clear(ctx);
-  drawList(ctx, [
-    Set({fillStyle: "orange"}),
-    Disk({center: [0, 0], radius: 0.3}),
-    [
-      Set({strokeStyle: "white"}),
-      AbsoluteLineWidth(6),
-      Rotate({angle: time}),
-      Line({pts: [[-0.8, 0], [0.8, 0]]}),
-    ],
-    Text({at: [0, -0.6], text: "drawList", align: "center"}),
-  ]);
+function draw(ctx, { time }) {
+    clear(ctx);
+    drawList(ctx, [
+        Set({ fillStyle: 'orange' }),
+        Disk({ center: [0, 0], radius: 0.3 }),
+        [
+            Set({ strokeStyle: 'white' }),
+            AbsoluteLineWidth(6),
+            Rotate({ angle: time }),
+            Line({
+                pts: [
+                    [-0.8, 0],
+                    [0.8, 0],
+                ],
+            }),
+        ],
+        Text({ at: [0, -0.6], text: 'drawList', align: 'center' }),
+    ]);
 }
 ```
 
@@ -244,7 +249,7 @@ For an animation that's only 2D drawing, keep the switch on and have the image s
 
 ```glsl
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    fragColor = vec4(0.0, 0.0, 0.0, 1.0);
 }
 ```
 
@@ -254,10 +259,10 @@ The Canvas2D layer has four libraries built in. Ask for one with an `import` lin
 code:
 
 ```js
-import planck from "planck";
-import Matter from "matter-js";
-import {createNoise2D} from "simplex-noise";
-import {Delaunay} from "d3-delaunay";
+import planck from 'planck';
+import Matter from 'matter-js';
+import { createNoise2D } from 'simplex-noise';
+import { Delaunay } from 'd3-delaunay';
 ```
 
 | library | for | licence |
@@ -267,34 +272,39 @@ import {Delaunay} from "d3-delaunay";
 | [simplex-noise](https://github.com/jwagner/simplex-noise.js) | Smooth noise in 2D, 3D and 4D | MIT |
 | [d3-delaunay](https://github.com/d3/d3-delaunay) | Delaunay triangulations and Voronoi diagrams | ISC |
 
-Each import goes on one line. You can import the whole library (`import planck from "planck"` or
-`import * as planck from "planck"`) or names from it (`import {Delaunay} from "d3-delaunay"`).
+You can import the whole library (`import planck from 'planck'` or `import * as planck from 'planck'`)
+or names from it (`import { Delaunay } from 'd3-delaunay'`). A long list of names can go over several lines.
 Other libraries can't be imported. The libraries are part of smoothstep.io, so they work offline.
 
 This example drops a ball onto the floor with planck.js. The world is made in `setup`, so it starts
 again each time the animation does:
 
 ```js
-import planck from "planck";
+import planck from 'planck';
 
 let world, ball;
 
 function setup() {
-  world = new planck.World({gravity: new planck.Vec2(0, -10)});
-  const ground = world.createBody();
-  ground.createFixture(new planck.Edge(new planck.Vec2(-1.5, -0.9), new planck.Vec2(1.5, -0.9)));
-  ball = world.createDynamicBody(new planck.Vec2(0, 0.8));
-  ball.createFixture(new planck.Circle(0.1), {density: 1, restitution: 0.7});
+    world = new planck.World({ gravity: new planck.Vec2(0, -10) });
+    const ground = world.createBody();
+    ground.createFixture(new planck.Edge(new planck.Vec2(-1.5, -0.9), new planck.Vec2(1.5, -0.9)));
+    ball = world.createDynamicBody(new planck.Vec2(0, 0.8));
+    ball.createFixture(new planck.Circle(0.1), { density: 1, restitution: 0.7 });
 }
 
 function draw(ctx) {
-  world.step(1 / 60);  // One step is a 60th of a second.
-  const p = ball.getPosition();
-  clear(ctx);
-  drawList(ctx, [
-    Line({pts: [[-1.5, -0.9], [1.5, -0.9]]}),
-    Disk({center: [p.x, p.y], radius: 0.1}),
-  ]);
+    world.step(1 / 60); // One step is a 60th of a second.
+    const p = ball.getPosition();
+    clear(ctx);
+    drawList(ctx, [
+        Line({
+            pts: [
+                [-1.5, -0.9],
+                [1.5, -0.9],
+            ],
+        }),
+        Disk({ center: [p.x, p.y], radius: 0.1 }),
+    ]);
 }
 ```
 
@@ -306,10 +316,10 @@ The physics world uses the same coordinates as `drawList`, so drawing it is easy
 animation plays.
 
 ```js
-function draw(ctx, {frame, floats}) {
-  if (frame % 60 === 0) {
-    console.log("size", floats[0], [frame, frame / 60]);
-  }
+function draw(ctx, { frame, floats }) {
+    if (frame % 60 === 0) {
+        console.log('size', floats[0], [frame, frame / 60]);
+    }
 }
 ```
 

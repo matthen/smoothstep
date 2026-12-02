@@ -13,6 +13,8 @@ const BUILD = new Map([
   ["libs/planck.js", "m"], ["images/logo.svg", "n"],
   ["android-chrome-192x192.png", "o"], ["images/textures/photos/cats1.jpg", "p"], ["examples/19bb8790cb0d.json", "q"],
   ["examples/19bb8790cb0d.mp4", "r"], ["robots.txt", "s"], ["images/textures/.DS_Store", "t"],
+  ["assets/clang-format-C3bYnP-G.wasm", "v"], ["assets/formatGlsl-Uxb7RVpu.js", "w"], ["assets/prettier-DphAbJ2N.js", "x"],
+  ["assets/prettier-babel-B07ykq6O.js", "y"], ["assets/formatJavaScript-B-S1zY80.js", "z"],
 ]);
 
 describe("cachePlan", () => {
@@ -20,15 +22,16 @@ describe("cachePlan", () => {
 
   it("precaches the pages, every chunk, the docs site, fonts, libraries and icons", () => {
     expect(Object.keys(plan.precache).sort()).toEqual([
-      "android-chrome-192x192.png", "assets/ReferencePanel-CkEojZNM.js", "assets/javascript-D3PAb3ne.js",
-      "assets/main-Bnw4Lrse.js", "assets/main-Czi7ms34.css", "docs/docs.css", "docs/index.html", "embed.html", "fonts/inter-latin-wght-normal.woff2", "images/logo.svg", "index.html",
+      "android-chrome-192x192.png", "assets/ReferencePanel-CkEojZNM.js", "assets/formatGlsl-Uxb7RVpu.js",
+      "assets/formatJavaScript-B-S1zY80.js", "assets/javascript-D3PAb3ne.js", "assets/main-Bnw4Lrse.js", "assets/main-Czi7ms34.css", "docs/docs.css", "docs/index.html", "embed.html", "fonts/inter-latin-wght-normal.woff2", "images/logo.svg", "index.html",
       "libs/planck.js", "site.webmanifest",
     ]);
   });
 
-  it("keeps textures, examples, the docs' screenshots and .woff fonts only once they're used", () => {
+  it("keeps textures, examples, the docs' screenshots, .woff fonts and the formatters' big files once used", () => {
     expect(Object.keys(plan.runtime).sort()).toEqual([
-      "assets/monda-latin-700-normal-x.woff", "docs/images/screenshot.png", "examples/19bb8790cb0d.json",
+      "assets/clang-format-C3bYnP-G.wasm", "assets/monda-latin-700-normal-x.woff", "assets/prettier-DphAbJ2N.js",
+      "assets/prettier-babel-B07ykq6O.js", "docs/images/screenshot.png", "examples/19bb8790cb0d.json",
       "examples/19bb8790cb0d.mp4", "images/textures/photos/cats1.jpg",
     ]);
   });

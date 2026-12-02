@@ -57,6 +57,9 @@ export default defineConfig({
             {name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 3},
             // JavaScript support stays out, to load with the first Canvas2D tab.
             {name: 'codemirror', test: /[\\/]node_modules[\\/](@codemirror[\\/](?!lang-javascript)|@lezer[\\/](?!javascript)|crelt[\\/]|style-mod[\\/]|w3c-keyname[\\/])/, priority: 2},
+            // Prettier, for formatting the Canvas2D tab, loads when it's first used, in two chunks under 500 kB.
+            {name: 'prettier-babel', test: /[\\/]node_modules[\\/]prettier[\\/]plugins[\\/]babel/, priority: 2},
+            {name: 'prettier', test: /[\\/]node_modules[\\/]prettier[\\/]/, priority: 1},
             {name: 'mantine', test: /[\\/]node_modules[\\/](@mantine|@floating-ui|react-remove-scroll[^\\/]*|react-style-singleton|use-callback-ref|use-sidecar|tslib|get-nonce|aria-hidden|detect-node-es|clsx)[\\/]/, priority: 1},
           ],
         },

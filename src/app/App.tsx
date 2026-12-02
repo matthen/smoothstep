@@ -26,6 +26,7 @@ import { useCodeTabs } from './layout/useCodeTabs';
 import { useConsoleLog } from '../console/useConsoleLog';
 import { useDocument } from './document/useDocument';
 import { useExport } from '../export/useExport';
+import { useFormatting } from './document/useFormatting';
 import { useFullView } from './layout/useFullView';
 import { useInputs } from '../timeline/useInputs';
 import { useLayout, type PanelTab } from './layout/useLayout';
@@ -102,8 +103,10 @@ export default function App() {
   }, [openDocument, clearProbe, showCodeTab, releaseHolds, resetRows]);
   useStartup({initialRoute, tutorialStart, loadDocument, openFailed, setAlert, onFinished: offerTour});
 
+  const formatting = useFormatting(tabs.editorViews);
   const library = useLibrary({
     doc, documentId, sharedFrom, hasUnsavedChanges, dispatch, loading, canvasRef, setAlert, showTip,
+    beforeSave: formatting.beforeSave,
     setOpenDialog: open => setDialog(open ? "open" : null),
   });
   const {save, download} = library;
@@ -155,6 +158,8 @@ export default function App() {
         copyOf={copyOf} hasUnsavedChanges={hasUnsavedChanges} saved={documentId !== null}
         onOpen={() => setDialog("open")} onSave={() => void save(false)} onSaveCopy={() => setDialog("saveCopy")}
         onImport={() => setDialog("import")} onDownload={() => void download()}
+        onFormat={() => void formatting.formatTab(tabs.codeTab)}
+        formatOnSave={formatting.formatOnSave} onFormatOnSaveChange={formatting.setFormatOnSave}
         onDocumentation={tabs.openDocumentation} onReference={tabs.openReference}
         onTour={() => void takeTour()} onWelcome={() => setDialog("splash")} onShare={() => setDialog("share")}
         onRender={() => {exporter.setExportError(null); setDialog("export");}}
@@ -166,6 +171,7 @@ export default function App() {
       >
         <EditorPane
           docState={docState} tabs={tabs} onBuild={builds.build} onSave={() => void save(false)}
+          onFormat={tab => void formatting.formatTab(tab)}
           onFixed={builds.queueBuild} onCodeChange={builds.onCodeChange} onShowExpression={builds.showExpression}
           onView={builds.onEditorView} onPickerEdit={builds.onPickerEdit} onPickerRelease={builds.onPickerRelease}
         />

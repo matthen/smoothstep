@@ -20,6 +20,7 @@ interface Props {
   tabs: ReturnType<typeof useCodeTabs>;
   onBuild: () => void;
   onSave: () => void;
+  onFormat: (tab: ShaderId) => void;
   // A fix for a build error was applied, so the code should build again.
   onFixed: () => void;
   onCodeChange: (tab: ShaderId, code: string, isHelperChange: boolean) => void;
@@ -30,7 +31,8 @@ interface Props {
 }
 
 export default function EditorPane({
-  docState, tabs, onBuild, onSave, onFixed, onCodeChange, onShowExpression, onView, onPickerEdit, onPickerRelease,
+  docState, tabs, onBuild, onSave, onFormat, onFixed, onCodeChange, onShowExpression, onView, onPickerEdit,
+  onPickerRelease,
 }: Props) {
   const {doc, layer, buildState, errorShader, lineErrors, layerErrors} = docState;
   const {codeTab, docs, docsShown, showCodeTab, codeTabs} = tabs;
@@ -81,7 +83,7 @@ export default function EditorPane({
         <CodeEditor
           key={tab} value={code} hidden={docsShown || tab !== codeTab} language={tab === "canvas" ? "javascript" : "glsl"}
           onChange={(changed, isHelperChange) => onCodeChange(tab, changed, isHelperChange)}
-          onBuild={onBuild} onSave={onSave}
+          onBuild={onBuild} onSave={onSave} onFormat={() => onFormat(tab)}
           lineErrors={tab === "canvas" ? layerErrors : errorShader === tab ? lineErrors : []}
           autoFocus={tab === docState.justAdded}
           skeleton={starterFunction(tab)} onFixed={onFixed}
