@@ -21,7 +21,7 @@ These are also in the app, under Help → Keyboard shortcuts.
 | `F2` | in a shader tab, rename the name at the cursor everywhere it's used |
 | `Alt + Enter` | in a shader tab, show the value of the selection or the name at the cursor on the canvas, or the image again ([Checking values](coding-specification.md#checking-values)) |
 | `Mod + /` | comment or uncomment |
-| `Tab` | indent the selection, or insert two spaces; in a snippet, go to its next blank |
+| `Tab` | indent the selection, or insert four spaces; in a snippet, go to its next blank |
 | `Shift + Tab` | re-indent the line or selection; in a snippet, go back a blank |
 | `Mod + Z` | undo |
 | `Ctrl + Y` (Mac: `Shift + Cmd + Z`) | redo |

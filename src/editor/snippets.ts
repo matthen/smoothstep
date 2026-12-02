@@ -20,7 +20,7 @@ const SNIPPET_SECTION = { name: 'Snippets', rank: 1 };
 // The template as it reads once inserted, with each field showing its placeholder.
 function snippetText(template: string): string {
   return template.replace(/[#$]\{(?:\d+:)?([^{}]*)\}/g, (_, name: string) => /^\d+$/.test(name) ? '' : name)
-    .replace(/^\t+/gm, (tabs) => '  '.repeat(tabs.length));
+    .replace(/^\t+/gm, (tabs) => '    '.repeat(tabs.length));
 }
 
 function preview(template: string) {

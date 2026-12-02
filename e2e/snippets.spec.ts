@@ -55,7 +55,7 @@ test("Canvas2D snippets insert with Tab stops, and build", async ({page, context
   await tab(page, 1);
   const code = await editorCode(page);
   expect(code).toContain('Set({fillStyle: "tomato"})');
-  expect(code).toMatch(/\]\);\n {2}\/\/ Rub out.*\n(.*\n){4} {2}const image = textures\[0\];/);
+  expect(code).toMatch(/\]\);\n {4}\/\/ Rub out.*\n(.*\n){4} {4}const image = textures\[0\];/);
   await expectBuilds(page);
 
   await clear(page);

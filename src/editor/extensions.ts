@@ -40,9 +40,12 @@ const highlighter = tagHighlighter([
   { tag: t.operator, class: 'tok-operator' },
 ]);
 
-const insertTwoSpaces: Command = (view) => {
+// Indents by one unit, as formatted code is: four spaces.
+const INDENT = '    ';
+
+const insertIndent: Command = (view) => {
   if (view.state.selection.ranges.some((r) => !r.empty)) return indentMore(view);
-  view.dispatch(view.state.replaceSelection('  '), { scrollIntoView: true, userEvent: 'input' });
+  view.dispatch(view.state.replaceSelection(INDENT), { scrollIntoView: true, userEvent: 'input' });
   return true;
 };
 
@@ -99,7 +102,7 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
       { key: 'Ctrl-s', run: save, preventDefault: true, stopPropagation: true },
       { key: 'Shift-Alt-f', run: format, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-/', run: toggleComment },
-      { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertTwoSpaces(view) },
+      { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertIndent(view) },
       { key: 'Shift-Tab', run: (view) => prevSnippetField(view) || indentSelection(view) },
       { key: 'Alt-g', run: gotoLine },
       { key: 'Shift-Mod-f', mac: 'Mod-Alt-f', run: openSearchPanel },
@@ -130,8 +133,8 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
     search({ top: true }),
     keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap]),
     EditorView.lineWrapping,
-    EditorState.tabSize.of(2),
-    indentUnit.of('  '),
+    EditorState.tabSize.of(4),
+    indentUnit.of(INDENT),
     tooltips({ parent: document.body }),
     links(),
     lineErrors({ onFixed: () => callbacks.onFixed?.() }),
