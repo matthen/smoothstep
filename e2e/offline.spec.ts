@@ -126,12 +126,12 @@ test("textures and examples work offline once used, and others fail as they woul
   expect(errors.filter(error => !error.includes("Couldn't download that example"))).toEqual([]);
 });
 
-test("the formatters download only when first used, and then work offline", async ({page, context}) => {
+test("the formatters' big files download only when first used, and then work offline", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
   await waitForWorker(page);
-  const formatterFiles = async () =>
-    (await cachedFiles(page)).filter(path => /clang-format|prettier|format(Glsl|JavaScript)/.test(path));
+  // The small chunks that load them are precached, as they change with each release.
+  const formatterFiles = async () => (await cachedFiles(page)).filter(path => /clang-format|prettier/.test(path));
   expect(await formatterFiles()).toEqual([]);
 
   await page.reload();

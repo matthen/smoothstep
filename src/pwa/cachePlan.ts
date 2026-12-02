@@ -7,7 +7,7 @@ export interface CachePlan {
   // Fetched when the worker installs: everything the app needs to start and run offline.
   precache: Record<string, string>;
   // Kept the first time they're used: built-in textures, the examples with their previews, the docs'
-  // screenshots and the code formatters.
+  // screenshots and the code formatters' big files.
   runtime: Record<string, string>;
 }
 
@@ -15,8 +15,9 @@ export const WORKER_FILE = "sw.js";
 export const REVISION_LENGTH = 16;
 
 const RUNTIME_DIRS = ["examples/", "images/textures/", "docs/images/"];
-// The code formatters' chunks and clang-format's 2.5 MB WebAssembly, named in vite.config.ts and src/editor/format.ts.
-const FORMATTER = /^assets\/(clang-format|formatGlsl|formatJavaScript|prettier|prettier-babel)-[\w-]+\.(js|wasm)$/;
+// Prettier's chunks and clang-format's 2.5 MB WebAssembly, named in vite.config.ts, which only change when they
+// update. The small chunks that load them change with each release, so they're precached.
+const FORMATTER = /^assets\/(clang-format-[\w-]+\.wasm|prettier(-babel)?-[\w-]+\.js)$/;
 // Files only search engines, social sites and old Windows tiles ask for.
 const NOT_CACHED = new Set([WORKER_FILE, "robots.txt", "browserconfig.xml", "mstile-150x150.png", "share.png"]);
 

@@ -6,7 +6,8 @@ import { formatGlslWith } from './glslFormat';
 
 let ready: Promise<void> | null = null;
 
-export async function formatGlsl(code: string): Promise<string> {
+// Fetches and starts the WebAssembly, once.
+export async function loadClangFormat(): Promise<void> {
   ready ??= init(wasmUrl);
   try {
     await ready;
@@ -14,5 +15,8 @@ export async function formatGlsl(code: string): Promise<string> {
     ready = null;  // So it's tried again, once the network's back.
     throw error;
   }
+}
+
+export function formatGlsl(code: string): string {
   return formatGlslWith(code, format);
 }

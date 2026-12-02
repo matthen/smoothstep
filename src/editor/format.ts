@@ -5,7 +5,6 @@ import { Annotation, StateEffect, StateField, Transaction } from '@codemirror/st
 import type { EditorView } from '@codemirror/view';
 
 import type { EditorLanguage } from './extensions';
-import { FormatError } from './glslFormat';
 import { textChanges } from './textDiff';
 
 const formatEdit = Annotation.define<boolean>();
@@ -26,9 +25,24 @@ export function setUnedited(view: EditorView) {
   view.dispatch({effects: markUnedited.of(null)});
 }
 
+// The formatter's chunks, or the network, failed.
+class FormatterLoadError extends Error {}
+
+async function loadFormatter(language: EditorLanguage): Promise<(code: string) => string | Promise<string>> {
+  try {
+    if (language === "javascript") {
+      return (await import('./formatJavaScript')).formatJavaScript;
+    }
+    const glsl = await import('./formatGlsl');
+    await glsl.loadClangFormat();
+    return glsl.formatGlsl;
+  } catch (error) {
+    throw new FormatterLoadError("The formatter couldn't load", {cause: error});
+  }
+}
+
 export async function formatCode(code: string, language: EditorLanguage): Promise<string> {
-  return language === "javascript" ? (await import('./formatJavaScript')).formatJavaScript(code) :
-    (await import('./formatGlsl')).formatGlsl(code);
+  return (await loadFormatter(language))(code);
 }
 
 // Puts `after`, the formatted `before`, in the view, unless its code changed while formatting. Says whether it did.
@@ -43,13 +57,20 @@ export function applyFormatted(view: EditorView, before: string, after: string):
   return true;
 }
 
-// A short reason formatting failed: Prettier's syntax errors say where, and anything else is the formatter not loading.
+// A short reason formatting failed. glslFormat.ts's FormatError is known by name, since importing it here would make
+// the formatGlsl chunk import the main bundle, whose name changes with each release.
 export function formatProblem(error: unknown): string {
-  if (error instanceof FormatError) {
+  if (error instanceof FormatterLoadError) {
+    return "The formatter couldn't load. Check your connection and try again.";
+  }
+  if (!(error instanceof Error)) {
+    return "The formatter went wrong.";
+  }
+  if (error.name === "FormatError") {
     return error.message;
   }
-  if (error instanceof SyntaxError || (error instanceof Error && "loc" in error)) {
+  if (error instanceof SyntaxError || "loc" in error) {
     return "There's a syntax error: " + error.message.split("\n")[0]!;
   }
-  return "The formatter couldn't load. Check your connection and try again.";
+  return "The formatter went wrong: " + error.message.split("\n")[0]!;
 }
