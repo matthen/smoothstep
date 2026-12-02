@@ -125,7 +125,11 @@ function glslSnippets(lastFrame: string): SnippetSpec[] {
         '\tfloat t = 0.0;\n\tfor (int i = 0; i < 100 && t < 20.0; i++) {\n' +
         '\t\tfloat d = sdf(ro + rd * t);\n\t\tif (d < 0.001) break;\n\t\tt += d;\n\t}\n' +
         '\tvec3 col = vec3(0.0);\n\tif (t < 20.0) {\n\t\tvec3 p = ro + rd * t;\n\t\tvec2 e = vec2(0.001, 0.0);\n' +
-        '\t\tvec3 n = normalize(vec3(sdf(p + e.xyy), sdf(p + e.yxy), sdf(p + e.yyx)) - sdf(p));\n' +
+        '\t\t// The surface\'s normal: the way the distance grows fastest.\n' +
+        '\t\tfloat dx = sdf(p + e.xyy) - sdf(p - e.xyy);\n' +
+        '\t\tfloat dy = sdf(p + e.yxy) - sdf(p - e.yxy);\n' +
+        '\t\tfloat dz = sdf(p + e.yyx) - sdf(p - e.yyx);\n' +
+        '\t\tvec3 n = normalize(vec3(dx, dy, dz));\n' +
         '\t\tcol = vec3(0.1 + 0.9 * max(dot(n, normalize(vec3(1.0, 2.0, 3.0))), 0.0));\n\t}\n' +
         '\tfragColor = vec4(col, 1.0);${0}\n}',
     },
