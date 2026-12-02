@@ -12,7 +12,7 @@ interface Token {
   to: number;
 }
 
-// Beyond this many differing tokens the diff gets slow, so the whole differing middle is replaced instead.
+// Beyond this many differing tokens the diff gets slow, so tokens are paired by place or the differing middle replaced.
 const MAX_EDITS = 1000;
 
 function tokens(text: string): Token[] {
@@ -64,13 +64,20 @@ function backtrack(
   return pairs.reverse();
 }
 
+// Too far apart to diff, but with as many tokens, as when every string's quotes change: pairs the tokens by place,
+// so the cursor still follows them.
+function sameTokensInPlace(a: readonly Token[], b: readonly Token[]): [number, number][] | null {
+  return a.length === b.length ? a.flatMap((token, i) => token.text === b[i]!.text ? [[i, i] as [number, number]] : []) :
+    null;
+}
+
 // The changes from `before` to `after`: each run of text between two tokens they share that differs.
 export function textChanges(before: string, after: string): TextChange[] {
   if (before === after) {
     return [];
   }
   const a = tokens(before), b = tokens(after);
-  const pairs = matchedTokens(a.map(t => t.text), b.map(t => t.text));
+  const pairs = matchedTokens(a.map(t => t.text), b.map(t => t.text)) ?? sameTokensInPlace(a, b);
   if (!pairs) {
     let start = 0, end = 0;
     while (start < before.length && before[start] === after[start]) start++;

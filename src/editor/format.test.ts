@@ -96,9 +96,14 @@ describe("formatting GLSL", () => {
     expect(formatGlsl(grid + "float f(){return 1.;}\n")).toBe(grid + "float f() {\n    return 1.;\n}\n");
   });
 
-  it("refuses a result that changes more than the spacing", () => {
+  it("spaces GLSL's ^^ as an operator and closes up # define", () => {
+    expect(formatGlsl("bool a=b^^c&&(d^^e);\n")).toBe("bool a = b ^^ c && (d ^^ e);\n");
+    expect(formatGlsl("# define X 1\n#  define F(x) (x*2)\n")).toBe("#define X 1\n#define F(x) (x * 2)\n");
+  });
+
+  it("refuses a result that changes more than the spacing, saying on which line", () => {
     expect(() => formatGlslWith("#define F(x) x\n", () => "#define F (x) x\n")).toThrow(/more than the spacing/);
-    expect(() => formatGlslWith("a = b - -c;\n", () => "a = b--c;\n")).toThrow(/more than the spacing/);
+    expect(() => formatGlslWith("a;\nb = c - -d;\n", () => "a;\nb = c--d;\n")).toThrow(/on line 2,/);
   });
 });
 
@@ -180,6 +185,15 @@ describe("textChanges", () => {
     const before = Array.from({length: 3000}, (_, i) => "a" + i).join(" ");
     const after = Array.from({length: 3000}, (_, i) => "b" + i).join(" ");
     expect(textChanges(before, after)).toHaveLength(1);
+    expect(applyChanges(before, after)).toBe(after);
+  });
+
+  it("pairs tokens by place when too many differ but there are as many, so the cursor follows them", () => {
+    const before = Array.from({length: 1500}, (_, i) => `f("${i}")`).join(";");
+    const after = Array.from({length: 1500}, (_, i) => `f('${i}')`).join("; ");
+    const changes = textChanges(before, after);
+    expect(changes.length).toBeGreaterThan(1000);
+    expect(changes.every(c => c.to - c.from <= 1 && c.insert.length <= 2)).toBe(true);
     expect(applyChanges(before, after)).toBe(after);
   });
 });
