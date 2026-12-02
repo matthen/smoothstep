@@ -7,7 +7,7 @@ import { ConsoleStore } from '../console/consoleStore';
 import { TUTORIAL_HREF } from '../lib/config';
 import { DEFAULT_TITLE, type AnimationDocument, type Variable } from '../lib/document';
 import { onAppLink } from '../lib/appLinks';
-import type { Route } from '../lib/routes';
+import { routeSource, type Route } from '../lib/routes';
 import { useLatest } from '../lib/useLatest';
 import type { CanvasHandle } from '../render/Canvas';
 import { previewWidthCSS } from './layout/PaneDivider';
@@ -155,7 +155,8 @@ export default function App() {
         phone={phone} touch={touch}
         titleInput={docState.titleInput} isDefaultTitle={doc.title === DEFAULT_TITLE}
         onTitleChange={title => dispatch({type: "typeTitle", title})} onTitleCommit={docState.commitTitle}
-        copyOf={copyOf} hasUnsavedChanges={hasUnsavedChanges} saved={documentId !== null}
+        copyOf={copyOf} source={copyOf && sharedFrom ? routeSource(sharedFrom) : null}
+        hasUnsavedChanges={hasUnsavedChanges} saved={documentId !== null}
         onOpen={() => setDialog("open")} onSave={() => void save(false)} onSaveCopy={() => setDialog("saveCopy")}
         onImport={() => setDialog("import")} onDownload={() => void download()}
         onFormat={() => void formatting.formatTab(tabs.codeTab)}

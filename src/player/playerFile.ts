@@ -6,7 +6,7 @@ import { fontFilesUsed } from '../layer/fonts';
 import { parseImports } from '../layer/libraries';
 import { safeFilename, type DownloadableFile } from '../lib/archive';
 import { asset, textureURL } from '../lib/config';
-import { bufferCodes, canvasLayer, EMPTY_TEXTURE, layerReadsTextures, type AnimationDocument } from '../lib/document';
+import { bufferCodes, canvasLayer, documentJSON, EMPTY_TEXTURE, layerReadsTextures, type AnimationDocument } from '../lib/document';
 import type { PlayerData } from './standalone';
 
 async function dataURL(url: string): Promise<string> {
@@ -45,7 +45,7 @@ export async function playerFile(doc: AnimationDocument, link: string | null): P
     new RegExp("\\biTexture" + i + "\\b").test(allCode) ||
       (layerTextures && (slot.isUserUploaded || slot.url !== EMPTY_TEXTURE))
       ? dataURL(textureURL(slot)) : Promise.resolve("")));
-  const data: PlayerData = {document: doc, textures, link};
+  const data: PlayerData = {document: documentJSON(doc), textures, link};
   if (layer) {
     // The libraries the layer imports and the fonts it names, so the file needs nothing from the site.
     const paths = [

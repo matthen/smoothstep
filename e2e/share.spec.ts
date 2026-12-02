@@ -76,6 +76,11 @@ test("opens an animation file from a URL with its images, and keeps them once sa
   await page.goto("./#url/" + FILE_URL);
   await expect(page.locator("#titleInput")).toHaveValue("Magenta file");
   await expectCenter(page, MAGENTA);
+  // The Shared badge opens the file itself, in a new tab.
+  const badge = page.getByRole("link", {name: "Shared"});
+  await expect(badge).toHaveAttribute("href", FILE_URL);
+  await expect(badge).toHaveAttribute("target", "_blank");
+  await expect(badge).toHaveAttribute("rel", "noopener noreferrer");
   // Not saved yet, so the image isn't among the user's images.
   const modal = await shareDialog(page);
   await expect(modal.getByLabel("Link", {exact: true})).toHaveValue(/#url\/https:\/\/example\.com\//);
@@ -97,6 +102,7 @@ test("opens an animation file from a URL with its images, and keeps them once sa
 
   await page.getByRole("button", {name: "Save"}).click();
   await expect(page).toHaveURL(/#anim\/[a-f0-9]+$/);
+  await expect(badge).toHaveCount(0);
   await page.reload();
   await expect(page.locator("#titleInput")).toHaveValue("Magenta file");
   await expectCenter(page, MAGENTA);
@@ -109,9 +115,19 @@ test("opens an animation file from a URL with its images, and keeps them once sa
 
 test("File → Import adds a gist to your animations and opens it, once", async ({page, context}) => {
   await offline(context);
+  // Written as the app writes it, with only the slots in use.
+  const file = animationFile();
+  const {title, code, duration, aspectRatio, textures} = file.document;
+  const compact = {...file, document: {title, code, duration, aspectRatio, textures: textures.slice(0, 1)}};
   await serve(page, "https://api.github.com/gists/abc123", {files: {
-    "magenta.smoothstep.json": {filename: "magenta.smoothstep.json", content: JSON.stringify(animationFile())},
+    "magenta.smoothstep.json": {filename: "magenta.smoothstep.json", content: JSON.stringify(compact)},
   }});
+  // Opened from its link, its Shared badge links to the gist on GitHub.
+  await page.goto("./#gist/abc123");
+  await expect(page.locator("#titleInput")).toHaveValue("Magenta file");
+  await expectCenter(page, MAGENTA);
+  await expect(page.getByRole("link", {name: "Shared"})).toHaveAttribute("href", "https://gist.github.com/abc123");
+  await page.goto("about:blank");
   const importLink = async (link: string) => {
     await page.getByRole("button", {name: "File", exact: true}).click();
     await page.getByRole("menuitem", {name: /^Import/}).click();

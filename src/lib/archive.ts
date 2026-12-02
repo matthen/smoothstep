@@ -2,7 +2,7 @@
 // one animation as `<title>.smoothstep.json` with its uploads embedded, or everything as a zip.
 import { strFromU8, strToU8, unzip, type Unzipped } from 'fflate';
 
-import { canonicalJSON, parseDocument, type AnimationDocument } from './document';
+import { canonicalJSON, documentJSON, parseDocument, type AnimationDocument } from './document';
 import * as localStore from './localStore';
 import type { StoredDocument } from './localStore';
 import { extensionType, isVideoType, mediaExtension, mediaType } from './media';
@@ -189,11 +189,11 @@ export async function animationFile(record: StoredDocument): Promise<Downloadabl
     id: record.id, title: record.title,
     created: iso(record.created), modified: iso(record.modified),
     thumbnail: validThumbnail(record.thumbnail),
-    document: record.json,
+    document: documentJSON(record.json),
     images,
   };
   return {
-    blob: new Blob([JSON.stringify(file, null, 1)], {type: "application/json"}),
+    blob: new Blob([JSON.stringify(file, null, 2)], {type: "application/json"}),
     filename: safeFilename(record.title) + ".smoothstep.json",
   };
 }
@@ -212,7 +212,7 @@ export async function exportAll(): Promise<DownloadableFile & {count: number}> {
       id: doc.id, title: doc.title, created: iso(doc.created), modified: iso(doc.modified),
       file: "animations/" + doc.id + ".json",
     };
-    files.add(entry.file!, strToU8(JSON.stringify(doc.json, null, 1)));
+    files.add(entry.file!, strToU8(JSON.stringify(documentJSON(doc.json), null, 2)));
     const thumbnail = validThumbnail(doc.thumbnail);
     if (thumbnail) {
       entry.thumbnail = "thumbnails/" + doc.id + ".png";
@@ -229,7 +229,7 @@ export async function exportAll(): Promise<DownloadableFile & {count: number}> {
       ...(image.duration === undefined ? {} : {duration: image.duration}),
     });
   }
-  files.add("manifest.json", strToU8(JSON.stringify(manifest, null, 1)));
+  files.add("manifest.json", strToU8(JSON.stringify(manifest, null, 2)));
   return {
     blob: files.finish(),
     filename: "smoothstep-animations-" + new Date().toISOString().slice(0, 10) + ".zip",

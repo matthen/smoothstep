@@ -1592,6 +1592,16 @@ code.ss-code {
   flex: none;
   margin-left: 4px;
 
+  // A shared animation's badge links to its file online.
+  &[href] {
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      color: $dt-gray-light;
+      background: var(--mantine-color-gray-light-hover);
+    }
+  }
+
   @include phone {
     display: none;
   }

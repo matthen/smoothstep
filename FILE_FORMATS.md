@@ -6,7 +6,7 @@ those downloads open here too.
 
 ## The document JSON
 
-An animation is a JSON object, as produced by `App.toJSON()`:
+An animation is a JSON object, as written by `documentJSON` in `src/lib/document.ts`:
 
 ```json
 {
@@ -14,20 +14,27 @@ An animation is a JSON object, as produced by `App.toJSON()`:
   "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { ... }",
   "duration": 12,
   "aspectRatio": [1, 1],
-  "textures": [{"id": "iTexture0", "url": "special/black.png", "isUserUploaded": false}, ...],
-  "variables": [{"transitions": [{"startDSecs": 10, "endDSecs": 60, "startValue": 0,
-                                  "endValue": 1, "type": "smoothstep"}]}, ...]
+  "textures": [{"id": "iTexture2", "url": "photos/cats1.jpg"},
+               {"id": "iTexture5", "url": "9a3c61e0b2d4", "isUserUploaded": true}],
+  "variables": [{"id": "iFloat0", "transitions": [{"startDSecs": 10, "endDSecs": 60, "startValue": 0,
+                                                   "endValue": 1, "type": "smoothstep"}]},
+                {"id": "iFloat3", "value": 0.5, "min": 0, "max": 2}]
 }
 ```
 
-- `textures` has 8 slots, `iTexture0` to `iTexture7`. A built-in texture's `url` is its path
-  under `public/images/textures/`; an uploaded image or video has `isUserUploaded: true` and `url`
-  set to its id.
-- `variables` has 16 entries. Each transition runs from `startDSecs` to `endDSecs`, in
+- `textures` lists the texture slots that hold an image, out of `iTexture0` to `iTexture7`; the
+  others are empty (black). A built-in texture's `url` is its path under `public/images/textures/`;
+  an uploaded image or video has `isUserUploaded: true` and `url` set to its id. An animation with
+  every slot empty leaves `textures` out.
+- `variables` lists the timeline rows that have something in them, out of `iFloat0` to `iFloat15`;
+  the others have no transitions and are 0. Each transition runs from `startDSecs` to `endDSecs`, in
   tenths of a second, with up to one decimal place for times to a hundredth of a second (`12.5` is
   1.25s), and `type` one of `step`, `linear`, `smoothstep`, `easeIn`, `easeOut`, `overshoot` or `exponential`. A
   variable can also have `value`, the number its slider set, which it holds while it has no
-  transitions (0 when left out), and `min` and `max`, the ends of its slider. All three are optional.
+  transitions (0 when left out), and `min` and `max`, the ends of its slider. `transitions` and
+  these three are each left out when unset. An animation with every row empty leaves `variables` out.
+- An entry in `textures` or `variables` without an `id` is the slot at its place in the list, so a
+  list of all 8 textures or all 16 variables in order also opens. Older files are written that way.
 - `aspectRatio` is the canvas's width and height as two whole numbers from 1 to 100, such as `[16,9]`
   or `[21,9]`, no wider or taller than 10:1.
 - `buffers` is optional: up to 4 entries, `[{"code": "..."}, ...]`, read in the code as
@@ -40,7 +47,7 @@ An animation is a JSON object, as produced by `App.toJSON()`:
   follow. An animation with no layer leaves it out. Share links, gists, exported files and player
   files all carry it.
 
-`archive.validateDocument` checks these rules on import.
+`parseDocument` in `src/lib/document.ts` checks these rules whenever an animation is opened or imported.
 
 ## One animation: `<title>.smoothstep.json`
 
