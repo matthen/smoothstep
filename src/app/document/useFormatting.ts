@@ -40,32 +40,35 @@ export function useFormatting(editorViews: RefObject<Map<ShaderId, EditorView>>)
     setFormatOnSaveState(on);
   };
 
-  const formatTab = async (tab: ShaderId) => {
+  // Says whether the tab's code was formatted: not if it failed, or was typed in while the formatter loaded.
+  const formatTab = async (tab: ShaderId): Promise<boolean> => {
     const view = editorViews.current.get(tab);
     if (!view) {
-      return;
+      return false;
     }
     const before = view.state.doc.toString();
     try {
       const after = await formatCode(before, tab === "canvas" ? "javascript" : "glsl");
       // Synchronously, so a save straight after has the formatted code.
-      flushSync(() => applyFormatted(view, before, after));
+      return flushSync(() => applyFormatted(view, before, after));
     } catch (error) {
       console.warn(error);
       notifications.show({
         id: "format", color: "red", autoClose: 5000, title: `Couldn't format ${shaderName(tab)}`,
         message: formatProblem(error),
       });
+      return false;
     }
   };
 
-  // Before a save: formats the tabs edited since the last one, when Format on save is on, and counts them all as saved.
+  // Before a save: formats the tabs edited since the last one, when Format on save is on, and counts them as saved.
+  // A tab that didn't format still counts as edited, so the next save tries again.
   const beforeSave = async () => {
     const views = [...editorViews.current];
-    if (formatOnSave) {
-      await Promise.all(views.filter(([, view]) => isEdited(view)).map(([tab]) => formatTab(tab)));
-    }
-    views.forEach(([, view]) => setUnedited(view));
+    const edited = formatOnSave ? views.filter(([, view]) => isEdited(view)) : [];
+    const formatted = await Promise.all(edited.map(([tab]) => formatTab(tab)));
+    const unformatted = new Set(edited.filter((_, i) => !formatted[i]).map(([tab]) => tab));
+    views.filter(([tab]) => !unformatted.has(tab)).forEach(([, view]) => setUnedited(view));
   };
 
   return {formatOnSave, setFormatOnSave, formatTab, beforeSave};
