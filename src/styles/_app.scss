@@ -1454,36 +1454,15 @@ code.ss-code {
   background: $dt-gray;
 }
 
-// A line between the tabs and the code saying what the open tab is, with the Canvas2D tab's switch.
-.codeCaption {
+// A line between the tabs and the Canvas2D tab's code, holding its "Draw over the image" switch.
+.overlayRow {
   display: flex;
   align-items: center;
-  gap: 4px 12px;
   padding: 0 16px 4px;
-
-  > p {
-    margin-left: auto;
-    min-width: 0;
-    text-align: right;
-  }
-
-  code {
-    font-size: inherit;
-  }
-
-  // Too narrow for the switch and the caption side by side, so the caption wraps below, from the left.
-  @include phone {
-    flex-wrap: wrap;
-
-    > p {
-      margin-left: 0;
-      text-align: left;
-    }
-  }
 }
 
 // Sized to its label, rather than Mantine's smallest switch, which stands taller than the text.
-.codeCaption .overlaySwitch {
+.overlayRow .overlaySwitch {
   --switch-height-xs: 12px;
   --switch-width-xs: 22px;
   --switch-thumb-size-xs: 8px;

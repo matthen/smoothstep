@@ -1,4 +1,4 @@
-// The tabs above the code, and the names and captions each code tab is shown with.
+// The tabs above the code, and the names each code tab is shown with.
 import { ActionIcon, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { type ReactNode, useEffect, useRef } from 'react';
 import {
@@ -7,7 +7,6 @@ import {
 
 import { bufferMainImage, DEFAULT_MAIN_IMAGE, MAX_BUFFERS, NEW_CANVAS_DRAW } from '../lib/document';
 import type { ShaderId } from '../render/Renderer';
-import { GlslCode } from './InlineCode';
 
 interface ShaderTabsProps {
   numBuffers: number;
@@ -40,14 +39,6 @@ function shaderNameParts(shader: ShaderId): [string, string] {
     [shader === "image" ? "Image" : shader === "shared" ? "shared" : "iBuffer" + shader, ".glsl"];
 }
 
-// The line above each tab's code: what it does and how the others read it.
-export function shaderCaption(shader: ShaderId): ReactNode {
-  return shader === "canvas" ? <>Draws first; shaders read it as <GlslCode>iCanvas2D</GlslCode></> :
-    shader === "shared" ? <>Goes at the top of every shader tab</> :
-    shader === "image" ? <>Draws last; it's what you see</> :
-    <>Draws before the image; shaders read it as <GlslCode>{`iBuffer${shader}`}</GlslCode></>;
-}
-
 // The function a tab's code must have, as a new tab of its kind starts with it.
 export function starterFunction(shader: ShaderId): string | undefined {
   return shader === "canvas" ? NEW_CANVAS_DRAW : shader === "image" ? DEFAULT_MAIN_IMAGE :
@@ -74,11 +65,11 @@ export default function ShaderTabs({
   const addable: AddItem[] = [
     ...(numBuffers < MAX_BUFFERS ? [{
       what: "a buffer", icon: <TbStack2 />, onAdd,
-      about: "a shader that draws before the image, which any shader can read",
+      about: "A shader that draws before Image.glsl. Any shader can read what it draws.",
     }] : []),
     ...(hasCanvas ? [] : [{
       what: "the Canvas2D layer", icon: <TbBrush />, onAdd: onAddCanvas,
-      about: "JavaScript that draws text and shapes over the image",
+      about: "JavaScript that draws text, shapes and physics on a 2D canvas.",
     }]),
     ...(hasShared ? [] : [{
       what: "shared GLSL code", icon: <TbFunction />, onAdd: onAddShared, about: SHARED_ABOUT,
@@ -89,7 +80,7 @@ export default function ShaderTabs({
       <TbPlus />
     </ActionIcon>;
   const add = addable.length === 0 ? null : addable.length === 1 ?
-    <Tooltip key="add" label={`Add ${addable[0]!.what}: ${addable[0]!.about}`}>
+    <Tooltip key="add" label={`Add ${addable[0]!.what}. ${addable[0]!.about}`}>
       {addButton("Add " + addable[0]!.what, addable[0]!.onAdd)}
     </Tooltip> :
     <Menu key="add" position="bottom-start" width={300}>
@@ -100,7 +91,7 @@ export default function ShaderTabs({
         {addable.map(item =>
           <Menu.Item key={item.what} leftSection={item.icon} onClick={item.onAdd}>
             Add {item.what}
-            <Text size="xs" c="dimmed">{item.about[0]!.toUpperCase() + item.about.slice(1)}</Text>
+            <Text size="xs" c="dimmed">{item.about}</Text>
           </Menu.Item>)}
       </Menu.Dropdown>
     </Menu>;
@@ -176,7 +167,7 @@ export default function ShaderTabs({
   );
 }
 
-const SHARED_ABOUT = "GLSL functions, constants and #defines that every shader can use";
+const SHARED_ABOUT = "Functions, constants and #defines that every shader can use.";
 
 interface AddItem {
   what: string;
