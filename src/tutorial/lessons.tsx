@@ -850,7 +850,7 @@ vec2 cell = fract(polar * vec2(12.0, 3.0)) * 2.0 - 1.0;`}</Lines>
           </p>
           <p>This step adds three lines before the dot:</p>
           <Lines>{`if (iFrame == 0) {
-  colour = 0.5 * vec3(uv, 1.0);
+    colour = 0.5 * vec3(uv, 1.0);
 }`}</Lines>
           <p>
             So the code inside <GlslCode>if (iFrame == 0)</GlslCode> only runs on the first frame, and you can use it
@@ -1054,13 +1054,13 @@ vec2 cell = fract(polar * vec2(12.0, 3.0)) * 2.0 - 1.0;`}</Lines>
         title: "Label something",
         body: <>
           <p>This step changes the line that writes the text:</p>
-          <Lines js>{`ctx.fillText("Time: " + time.toFixed(1), 80, 160);`}</Lines>
+          <Lines js>{`ctx.fillText('Time: ' + time.toFixed(1), 80, 160);`}</Lines>
           <p>
             <JsCode>fillText(text, x, y)</JsCode> writes text with its left end at <JsCode>x</JsCode> and its bottom
             at <JsCode>y</JsCode>. The text is now the time: <JsCode>time</JsCode> is the number of seconds since the
             animation started, like <GlslCode>iTime</GlslCode> in a shader. <JsCode>time.toFixed(1)</JsCode> turns it
             into text with one digit after the decimal point, like 2.4, and <JsCode>+</JsCode> joins that onto{" "}
-            <JsCode>"Time: "</JsCode>.
+            <JsCode>'Time: '</JsCode>.
           </p>
           <p>
             <JsCode>x</JsCode> and <JsCode>y</JsCode> are in canvas units. The canvas is always 1080 units tall, with{" "}
@@ -1084,21 +1084,21 @@ vec2 cell = fract(polar * vec2(12.0, 3.0)) * 2.0 - 1.0;`}</Lines>
         body: <>
           <p>This step adds a list of shapes after the text:</p>
           <Lines js>{`drawList(ctx, [
-  Rotate({angle: time}),
-  Set({fillStyle: "orange"}),
-  Disk({center: [0, 0], radius: 0.5}),
-  ...
+    Rotate({ angle: time }),
+    Set({ fillStyle: 'orange' }),
+    Disk({ center: [0, 0], radius: 0.5 }),
+    ...
 ]);`}</Lines>
           <p>
             <JsCode>drawList</JsCode> draws each thing in the list in turn. Its coordinates aren't canvas units:
             they're the same as the centred <GlslCode>uv</GlslCode> from the Shapes lesson. (0, 0) is the middle of the
             canvas, y goes up from -1 at the bottom to 1 at the top, and x uses the same scale. So{" "}
-            <JsCode>{`Disk({center: [0, 0], radius: 0.5})`}</JsCode> is a circle reaching halfway to the top, just
+            <JsCode>{`Disk({ center: [0, 0], radius: 0.5 })`}</JsCode> is a circle reaching halfway to the top, just
             where a shader would draw one with <GlslCode>length(uv) - 0.5</GlslCode>.
           </p>
           <p>
             <JsCode>Set</JsCode> picks the colour for what comes after it, and <JsCode>Polygon</JsCode> fills the shape
-            through a list of points, here a triangle. <JsCode>{`Rotate({angle: time})`}</JsCode> turns everything
+            through a list of points, here a triangle. <JsCode>{`Rotate({ angle: time })`}</JsCode> turns everything
             after it around the middle by <JsCode>time</JsCode> radians, so one whole turn takes about 6.3
             seconds. The orange disk is in the middle, so it looks the same however it's turned, but the
             small white disk goes round it and the triangle spins.
@@ -1119,15 +1119,15 @@ vec2 cell = fract(polar * vec2(12.0, 3.0)) * 2.0 - 1.0;`}</Lines>
         body: <>
           <p>This step moves the small disk into a list of its own, inside the big list:</p>
           <Lines js>{`drawList(ctx, [
-  Set({fillStyle: "orange"}),
-  [
-    Rotate({angle: time}),
-    Translate({offset: [0.75, 0]}),
-    Set({fillStyle: "white"}),
-    Disk({center: [0, 0], radius: 0.1}),
-    ...
-  ],
-  Polygon(...),
+    Set({ fillStyle: 'orange' }),
+    [
+        Rotate({ angle: time }),
+        Translate({ offset: [0.75, 0] }),
+        Set({ fillStyle: 'white' }),
+        Disk({ center: [0, 0], radius: 0.1 }),
+        ...
+    ],
+    Polygon(...),
 ]);`}</Lines>
           <p>
             A <JsCode>Rotate</JsCode>, <JsCode>Translate</JsCode> or <JsCode>Set</JsCode> only lasts until the end of the
@@ -1136,10 +1136,10 @@ vec2 cell = fract(polar * vec2(12.0, 3.0)) * 2.0 - 1.0;`}</Lines>
             the big orange disk, so you can see the triangle.)
           </p>
           <p>
-            <JsCode>{`Translate({offset: [0.75, 0]})`}</JsCode> moves the starting point 0.75 to the right, so a disk at{" "}
+            <JsCode>{`Translate({ offset: [0.75, 0] })`}</JsCode> moves the starting point 0.75 to the right, so a disk at{" "}
             <JsCode>[0, 0]</JsCode> is drawn there. Because the <JsCode>Rotate</JsCode> comes first, that starting point
             goes round the middle. Inside it is one more list, with a tiny moon. Its{" "}
-            <JsCode>{`Rotate({angle: 4 * time})`}</JsCode> turns around the small disk, because that's where the
+            <JsCode>{`Rotate({ angle: 4 * time })`}</JsCode> turns around the small disk, because that's where the
             starting point is by then, so the moon circles the small disk four times as fast while the small
             disk circles the middle.
           </p>

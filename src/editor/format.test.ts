@@ -2,7 +2,9 @@ import { format as clangFormat } from '@wasm-fmt/clang-format/node';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CODE, DEFAULT_MAIN_IMAGE, NEW_CANVAS_CODE, SHARED_PLACEHOLDER } from '../lib/document';
+import {
+  DEFAULT_CODE, DEFAULT_MAIN_IMAGE, NEW_CANVAS_CODE, NEW_CANVAS_DRAW, newBufferCode, SHARED_PLACEHOLDER,
+} from '../lib/document';
 import * as tutorial from '../tutorial/shaders';
 import { formatJavaScript } from './formatJavaScript';
 import { formatGlslWith, glslTokens } from './glslFormat';
@@ -19,9 +21,11 @@ interface Bundled {
 function bundledCode(): {glsl: Bundled[]; js: Bundled[]} {
   const glsl: Bundled[] = [
     {name: "DEFAULT_CODE", code: DEFAULT_CODE}, {name: "DEFAULT_MAIN_IMAGE", code: DEFAULT_MAIN_IMAGE},
-    {name: "SHARED_PLACEHOLDER", code: SHARED_PLACEHOLDER},
+    {name: "SHARED_PLACEHOLDER", code: SHARED_PLACEHOLDER}, {name: "newBufferCode", code: newBufferCode(0)},
   ];
-  const js: Bundled[] = [{name: "NEW_CANVAS_CODE", code: NEW_CANVAS_CODE}];
+  const js: Bundled[] = [
+    {name: "NEW_CANVAS_CODE", code: NEW_CANVAS_CODE}, {name: "NEW_CANVAS_DRAW", code: NEW_CANVAS_DRAW},
+  ];
   const folder = "public/examples";
   for (const file of readdirSync(folder).filter(name => name.endsWith(".json"))) {
     const doc = JSON.parse(readFileSync(`${folder}/${file}`, "utf8")) as {
@@ -57,6 +61,12 @@ describe("formatting GLSL", () => {
     }
   });
 
+  it("leaves every bundled shader as it is, since it's formatted already", () => {
+    for (const {name, code} of glsl) {
+      expect(formatGlsl(code), name).toBe(code);
+    }
+  });
+
   it("indents by 4, puts a space after keywords and keeps braces on the same line", () => {
     expect(formatGlsl("void f(){\nif(x>1.){y=2.;}else{y=3.;}\nfor(int i=0;i<3;i++){y+=1.;}\n}\n")).toBe(
       "void f() {\n    if (x > 1.) {\n        y = 2.;\n    } else {\n        y = 3.;\n    }\n" +
@@ -80,6 +90,11 @@ describe("formatting GLSL", () => {
     ].join("\n"));
   });
 
+  it("leaves code between // clang-format off and on as it is", () => {
+    const grid = "// clang-format off\nint n = a + b +\n        c;\n// clang-format on\n";
+    expect(formatGlsl(grid + "float f(){return 1.;}\n")).toBe(grid + "float f() {\n    return 1.;\n}\n");
+  });
+
   it("refuses a result that changes more than the spacing", () => {
     expect(() => formatGlslWith("#define F(x) x\n", () => "#define F (x) x\n")).toThrow(/more than the spacing/);
     expect(() => formatGlslWith("a = b - -c;\n", () => "a = b--c;\n")).toThrow(/more than the spacing/);
@@ -92,6 +107,13 @@ describe("formatting JavaScript", () => {
     for (const {name, code} of js) {
       const formatted = await formatJavaScript(code);
       expect(await formatJavaScript(formatted), name).toBe(formatted);
+    }
+  });
+
+  it("leaves every bundled Canvas2D layer as it is, since it's formatted already", async () => {
+    for (const {name, code} of js) {
+      // The starting draw has no newline at the end, as it's inserted into other code.
+      expect(await formatJavaScript(code), name).toBe(code.endsWith("\n") ? code : code + "\n");
     }
   });
 
