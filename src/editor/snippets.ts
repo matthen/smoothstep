@@ -52,35 +52,37 @@ function completion({ label, detail, template, needs }: SnippetSpec): Completion
 const CANVAS2D_SNIPPETS: SnippetSpec[] = [
   {
     label: 'draw', detail: 'draw function, run each step',
-    template: 'function draw(ctx, {time, width, height, floats, textures}) {\n\tclear(ctx);\n\t${0}\n}',
+    template: 'function draw(ctx, { time, width, height, floats, textures }) {\n\tclear(ctx);\n\t${0}\n}',
   },
   {
     label: 'setup', detail: 'setup function, run once',
     template: '// Runs once before the first draw; what it returns is draw\'s data.\n' +
       '// See [setup and draw](docs/canvas2d#setup-and-draw).\n' +
-      'function setup({width, height}) {\n\treturn {${1:sides}: ${2:5}};\n}',
+      'function setup({ width, height }) {\n\treturn { ${1:sides}: ${2:5} };\n}',
   },
   {
     label: 'drawList', detail: 'nested list of shapes, in draw',
-    template: 'drawList(ctx, [\n\tSet({fillStyle: "${1:orange}"}),\n\tDisk({center: [0, 0], radius: ${2:0.3}}),\n' +
-      '\t[\n\t\tSet({strokeStyle: "white"}),\n\t\tAbsoluteLineWidth(6),\n\t\tRotate({angle: ${3:0.5}}),\n' +
-      '\t\tLine({pts: [[-0.8, 0], [0.8, 0]]}),\n\t],\n]);${0}',
+    template: 'drawList(ctx, [\n\tSet({ fillStyle: \'${1:orange}\' }),\n\tDisk({ center: [0, 0], radius: ${2:0.3} }),\n' +
+      '\t[\n\t\tSet({ strokeStyle: \'white\' }),\n\t\tAbsoluteLineWidth(6),\n\t\tRotate({ angle: ${3:0.5} }),\n' +
+      '\t\tLine({\n\t\t\tpts: [\n\t\t\t\t[-0.8, 0],\n\t\t\t\t[0.8, 0],\n\t\t\t],\n\t\t}),\n\t],\n]);${0}',
   },
   {
     label: 'planck', detail: 'physics: a ball falling on the ground',
-    needs: 'import planck from "planck";',
+    needs: 'import planck from \'planck\';',
     template: 'let world, ball;\n\n' +
       'function setup() {\n' +
-      '\tworld = new planck.World({gravity: new planck.Vec2(0, ${1:-10})});\n' +
+      '\tworld = new planck.World({ gravity: new planck.Vec2(0, ${1:-10}) });\n' +
       '\tworld.createBody().createFixture(new planck.Edge(new planck.Vec2(-1.5, -0.9), new planck.Vec2(1.5, -0.9)));\n' +
       '\tball = world.createDynamicBody(new planck.Vec2(0, 0.8));\n' +
-      '\tball.createFixture(new planck.Circle(0.1), {density: 1, restitution: ${2:0.7}});\n' +
+      '\tball.createFixture(new planck.Circle(0.1), { density: 1, restitution: ${2:0.7} });\n' +
       '}\n\n' +
       'function draw(ctx) {\n' +
-      '\tworld.step(1 / 60);  // One step is a 60th of a second.\n' +
+      '\tworld.step(1 / 60); // One step is a 60th of a second.\n' +
       '\tconst p = ball.getPosition();\n' +
       '\tclear(ctx);\n' +
-      '\tdrawList(ctx, [\n\t\tLine({pts: [[-1.5, -0.9], [1.5, -0.9]]}),\n\t\tDisk({center: [p.x, p.y], radius: 0.1}),\n\t]);${0}\n' +
+      '\tdrawList(ctx, [\n' +
+      '\t\tLine({\n\t\t\tpts: [\n\t\t\t\t[-1.5, -0.9],\n\t\t\t\t[1.5, -0.9],\n\t\t\t],\n\t\t}),\n' +
+      '\t\tDisk({ center: [p.x, p.y], radius: 0.1 }),\n\t]);${0}\n' +
       '}',
   },
   {
@@ -90,10 +92,10 @@ const CANVAS2D_SNIPPETS: SnippetSpec[] = [
   {
     label: 'trail', detail: 'fade the last steps, in draw',
     template: '// Rub out a little of what\'s drawn, so moving things leave fading trails.\n' +
-      'ctx.globalCompositeOperation = "destination-out";\n' +
-      'ctx.fillStyle = "rgba(0, 0, 0, ${1:0.05})";\n' +
+      'ctx.globalCompositeOperation = \'destination-out\';\n' +
+      'ctx.fillStyle = \'rgba(0, 0, 0, ${1:0.05})\';\n' +
       'ctx.fillRect(0, 0, width, height);\n' +
-      'ctx.globalCompositeOperation = "source-over";${0}',
+      'ctx.globalCompositeOperation = \'source-over\';${0}',
   },
 ];
 
@@ -123,8 +125,7 @@ function glslSnippets(lastFrame: string): SnippetSpec[] {
         '\tfloat t = 0.0;\n\tfor (int i = 0; i < 100 && t < 20.0; i++) {\n' +
         '\t\tfloat d = sdf(ro + rd * t);\n\t\tif (d < 0.001) break;\n\t\tt += d;\n\t}\n' +
         '\tvec3 col = vec3(0.0);\n\tif (t < 20.0) {\n\t\tvec3 p = ro + rd * t;\n\t\tvec2 e = vec2(0.001, 0.0);\n' +
-        '\t\tvec3 n = normalize(vec3(sdf(p + e.xyy) - sdf(p - e.xyy), sdf(p + e.yxy) - sdf(p - e.yxy),\n' +
-        '\t\t\tsdf(p + e.yyx) - sdf(p - e.yyx)));\n' +
+        '\t\tvec3 n = normalize(vec3(sdf(p + e.xyy), sdf(p + e.yxy), sdf(p + e.yyx)) - sdf(p));\n' +
         '\t\tcol = vec3(0.1 + 0.9 * max(dot(n, normalize(vec3(1.0, 2.0, 3.0))), 0.0));\n\t}\n' +
         '\tfragColor = vec4(col, 1.0);${0}\n}',
     },
@@ -136,9 +137,11 @@ function glslSnippets(lastFrame: string): SnippetSpec[] {
   ];
 }
 
-// Every snippet's template, for the test that checks their links into the docs.
-export const snippetTemplates = (): string[] =>
-  [...CANVAS2D_SNIPPETS, ...glslSnippets('iPrevFrame')].map(spec => spec.template);
+// Every snippet's template, for the tests that check their links into the docs and their layout.
+export const snippetTemplates = (): {language: 'js' | 'glsl'; template: string}[] => [
+  ...CANVAS2D_SNIPPETS.map(spec => ({language: 'js' as const, template: spec.template})),
+  ...glslSnippets('iPrevFrame').map(spec => ({language: 'glsl' as const, template: spec.template})),
+];
 
 export const canvas2dSnippetCompletions = (): Completion[] => CANVAS2D_SNIPPETS.map(completion);
 export const glslSnippetCompletions = (lastFrame: string): Completion[] => glslSnippets(lastFrame).map(completion);

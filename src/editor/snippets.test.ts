@@ -46,7 +46,7 @@ describe('snippets', () => {
     pick(v, named(canvas2dSnippetCompletions(), 'drawList'), 'dr');
     const lines = v.state.doc.toString().split('\n');
     expect(lines[1]).toBe('  drawList(ctx, [');
-    expect(lines[2]).toBe('    Set({fillStyle: "orange"}),');
+    expect(lines[2]).toBe("    Set({ fillStyle: 'orange' }),");
     expect(lines.at(-1)).toBe('  ]);');
   });
 
@@ -55,7 +55,7 @@ describe('snippets', () => {
     const planck = named(canvas2dSnippetCompletions(), 'planck');
     pick(v, planck, 'pla');
     const code = v.state.doc.toString();
-    expect(code.startsWith('import planck from "planck";\n\n// Physics\nlet x = 1;\nlet world, ball;')).toBe(true);
+    expect(code.startsWith("import planck from 'planck';\n\n// Physics\nlet x = 1;\nlet world, ball;")).toBe(true);
     expect(selected(v)).toBe('-10');
 
     v.dispatch({changes: {from: v.state.doc.length, insert: '\npla'}});

@@ -15,13 +15,13 @@ interface Library {
 
 export const LIBRARIES: readonly Library[] = [
   {name: "planck", title: "planck.js", url: "https://piqnt.com/planck.js/", licence: "MIT",
-    about: "2D physics (a JavaScript Box2D)", example: 'import planck from "planck";'},
+    about: "2D physics (a JavaScript Box2D)", example: "import planck from 'planck';"},
   {name: "matter-js", title: "matter.js", url: "https://brm.io/matter-js/", licence: "MIT",
-    about: "2D physics", example: 'import Matter from "matter-js";'},
+    about: "2D physics", example: "import Matter from 'matter-js';"},
   {name: "simplex-noise", title: "simplex-noise", url: "https://github.com/jwagner/simplex-noise.js", licence: "MIT",
-    about: "Smooth noise in 2D, 3D and 4D", example: 'import {createNoise2D} from "simplex-noise";'},
+    about: "Smooth noise in 2D, 3D and 4D", example: "import { createNoise2D } from 'simplex-noise';"},
   {name: "d3-delaunay", title: "d3-delaunay", url: "https://github.com/d3/d3-delaunay", licence: "ISC",
-    about: "Delaunay triangulations and Voronoi diagrams", example: 'import {Delaunay} from "d3-delaunay";'},
+    about: "Delaunay triangulations and Voronoi diagrams", example: "import { Delaunay } from 'd3-delaunay';"},
 ];
 
 // Other names people write for them.
@@ -95,7 +95,7 @@ export function parseImports(code: string): ParsedImports {
     const match = IMPORT_LINE.exec(line);
     if (!match) {
       if (/^import\b/.test(trimmed)) {
-        errors.push({line: i, message: 'Imports are written on one line, like: import planck from "planck";'});
+        errors.push({line: i, message: "Imports are written on one line, like: import planck from 'planck';"});
         continue;
       }
       break;
@@ -109,7 +109,7 @@ export function parseImports(code: string): ParsedImports {
     const read = `__smoothstep.lib(${JSON.stringify(library.name)})`;
     const declared = match[1] === undefined ? [] : declarations(match[1], read);
     if (!declared) {
-      errors.push({line: i, message: 'Imports are written like: import planck from "planck";'});
+      errors.push({line: i, message: "Imports are written like: import planck from 'planck';"});
       continue;
     }
     if (!libraries.includes(library.name)) {

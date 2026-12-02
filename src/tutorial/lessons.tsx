@@ -1210,7 +1210,7 @@ vec4 drawing = texture(iCanvas2D, uv);`}</Lines>
           <p>
             Hypocycloids draws circles rolling inside circles with <JsCode>drawList</JsCode>. Bean machine drops balls
             through pegs with planck.js, a physics library: a line at the top of the Canvas2D code,{" "}
-            <JsCode>import planck from "planck";</JsCode>, loads it. Its image shader reads the drawing as{" "}
+            <JsCode>import planck from 'planck';</JsCode>, loads it. Its image shader reads the drawing as{" "}
             <GlslCode>iCanvas2D</GlslCode>.
           </p>
           <p>

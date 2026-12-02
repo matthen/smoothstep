@@ -8,6 +8,7 @@ import {
 import * as tutorial from '../tutorial/shaders';
 import { formatJavaScript } from './formatJavaScript';
 import { formatGlslWith, glslTokens } from './glslFormat';
+import { snippetTemplates } from './snippets';
 import { textChanges } from './textDiff';
 
 const formatGlsl = (code: string) => formatGlslWith(code, clangFormat);
@@ -124,6 +125,36 @@ describe("formatting JavaScript", () => {
 
   it("throws on a syntax error", async () => {
     await expect(formatJavaScript("function draw( {")).rejects.toThrow();
+  });
+});
+
+// Formats code as it's shown: GLSL statements outside a function are formatted inside one.
+async function formatShown(code: string, language: "js" | "glsl"): Promise<string> {
+  if (language === "js") {
+    return formatJavaScript(code);
+  }
+  if (/\bvoid\s+\w+\s*\(|^\s*#/m.test(code)) {
+    return formatGlsl(code);
+  }
+  const wrapped = formatGlsl("void f() {\n" + code + "}\n").split("\n");
+  return wrapped.slice(1, -2).map(line => line.replace(/^ {4}/, "")).join("\n") + "\n";
+}
+
+describe("code shown in the docs and snippets", () => {
+  it("is laid out as the formatters lay it out", async () => {
+    for (const file of readdirSync("docs").filter(name => name.endsWith(".md"))) {
+      for (const [, language, code] of readFileSync(`docs/${file}`, "utf8").matchAll(/```(js|glsl)\n([\s\S]*?)```/g)) {
+        expect(await formatShown(code!, language as "js" | "glsl"), file).toBe(code);
+      }
+    }
+  });
+
+  it("includes snippets, as they read with each field's placeholder and the cursor's place a statement", async () => {
+    for (const {language, template} of snippetTemplates()) {
+      const code = template.replace(/^(\t*)\$\{0\}$/gm, "$1cursor();").replace(/\$\{0\}/g, "")
+        .replace(/\$\{\d+:([^{}]*)\}/g, "$1").replace(/^\t+/gm, tabs => "    ".repeat(tabs.length)) + "\n";
+      expect(await formatShown(code, language), template.slice(0, 40)).toBe(code);
+    }
   });
 });
 
