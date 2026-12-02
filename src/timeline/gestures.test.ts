@@ -14,12 +14,13 @@ function t(startDSecs: number, endDSecs: number): Transition {
 // Zoomed in far enough that each tenth of a second is many pixels wide.
 const PPS = 400;
 const rows: Rows = {transitions: [[], [t(40, 60)]], maxDSecs: 100, pxPerSecond: PPS};
-// The middle of a tenth of a second, and of a row's band.
-const x = (dsecs: number) => timeToX((dsecs + 0.5) / 10, PPS);
+// A time in tenths of a second, and the middle of a row's band.
+const x = (dsecs: number) => timeToX(dsecs / 10, PPS);
 const y = (row: number) => row * ROW_HEIGHT + (ROW_BAND_TOP + ROW_BAND_BOTTOM) / 2;
 
 function press(dsecs: number, row: number, byTouch: boolean): Creating {
-  const gesture = startCreating(rows, x(dsecs), y(row), byTouch);
+  // Presses land mid-tenth, since a start rounds down to the tick at or before the pointer.
+  const gesture = startCreating(rows, x(dsecs + 0.5), y(row), byTouch);
   if (!gesture) {
     throw new Error("no room to start a transition");
   }
@@ -118,7 +119,7 @@ describe("adding a transition on a touch screen", () => {
 describe("where a transition can start and end", () => {
   it("starts only where there's room for one", () => {
     expect(startCreating(rows, x(50), y(1), false)).toBeNull();
-    expect(startCreating(rows, x(rows.maxDSecs), y(0), false)).toBeNull();
+    expect(startCreating(rows, x(rows.maxDSecs + 0.5), y(0), false)).toBeNull();
     expect(startCreating(rows, x(10), y(rows.transitions.length), false)).toBeNull();
     expect(startCreating(rows, x(10), y(1), false)).not.toBeNull();
   });
@@ -127,6 +128,14 @@ describe("where a transition can start and end", () => {
     const upTo = extendCreating(press(10, 1, false), rows, x(40));
     const past = extendCreating(upTo, rows, x(70));
     expect(past.endDSecs).toBe(40);
+    // Straight past it in one move, its end goes up to the next transition rather than staying behind.
+    expect(extendCreating(press(10, 1, false), rows, x(70)).endDSecs).toBe(40);
+  });
+
+  it("ends at the tenth of a second nearest the pointer as it's dragged out", () => {
+    const tenth = x(1);
+    expect(extendCreating(press(10, 0, false), rows, x(30) - 0.4 * tenth).endDSecs).toBe(30);
+    expect(extendCreating(press(10, 0, false), rows, x(30) - 0.6 * tenth).endDSecs).toBe(29);
   });
 
   it("can't be dragged past the duration", () => {

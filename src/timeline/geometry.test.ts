@@ -80,9 +80,22 @@ describe("snapping", () => {
     }
   });
 
-  it("ends a new transition at the pointer's tenth, keeping it at least 0.1s long", () => {
-    expect(hoverEndDSecs(timeToX(4.2, 40), 21, 40)).toBe(42);
+  it("ends a new transition at the tenth of a second nearest the pointer, before or after it", () => {
+    for (const scale of [10, 40, 100, MAX_PX_PER_SECOND]) {
+      for (const seconds of [0.15, 1.23, 2.1, 7.99]) {
+        const end = hoverEndDSecs(timeToX(seconds, scale), 0, scale);
+        expect(Number.isInteger(end)).toBe(true);
+        expect(Math.abs(end / 10 - seconds)).toBeLessThanOrEqual(0.05 + 1e-9);
+      }
+    }
+    const halfway = timeToX(4.25, 100);
+    expect(hoverEndDSecs(halfway + 1, 21, 100)).toBe(43);
+    expect(hoverEndDSecs(halfway - 1, 21, 100)).toBe(42);
+  });
+
+  it("keeps a new transition at least 0.1s long, and starting at 0 or later", () => {
     expect(hoverEndDSecs(timeToX(1, 40), 21, 40)).toBe(22);
+    expect(hoverStartDSecs(-5, 40)).toBe(0);
   });
 
   it("drags in whole steps that get finer as the timeline zooms in, down to a hundredth of a second", () => {

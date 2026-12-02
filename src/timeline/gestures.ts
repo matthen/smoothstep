@@ -64,10 +64,16 @@ export function startCreating(rows: Rows, x: number, y: number, byTouch: boolean
   };
 }
 
+// A new transition's end for the pointer at x, stopping at the next transition and the timeline's end.
+function creatingEndAt({row, startDSecs}: Creating, rows: Rows, x: number): number {
+  const next = rows.transitions[row]?.find(t => t.startDSecs >= startDSecs)?.startDSecs ?? Infinity;
+  return Math.min(hoverEndDSecs(x, startDSecs, rows.pxPerSecond), next, rows.maxDSecs);
+}
+
 // Moves a new transition's end to x, if it fits there.
 export function extendCreating(gesture: Creating, rows: Rows, x: number): Creating {
   const swiped = gesture.swiped || Math.abs(x - gesture.startX) > SWIPE_PX;
-  const endDSecs = hoverEndDSecs(x, gesture.startDSecs, rows.pxPerSecond);
+  const endDSecs = creatingEndAt(gesture, rows, x);
   const moved = endDSecs !== gesture.endDSecs && fits(rows, {...gesture, endDSecs}) ? {...gesture, endDSecs} : gesture;
   return swiped === moved.swiped ? moved : {...moved, swiped};
 }
