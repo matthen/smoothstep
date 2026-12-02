@@ -3,7 +3,7 @@ import { ActionIcon, Badge, Button, Checkbox, Group, Kbd, Menu, Text, TextInput,
 import { useRef } from 'react';
 import {
   TbBook, TbBraces, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload,
-  TbFile, TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
+  TbExternalLink, TbFile, TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
 } from 'react-icons/tb';
 
 import { asset, REPO_URL, TUTORIAL_HREF } from '../../lib/config';
@@ -21,6 +21,8 @@ interface Props {
   onTitleCommit: () => void;
   // An example or shared animation, not yet saved, which saving copies.
   copyOf: "example" | "shared" | null;
+  // Where a shared animation's file is online, which its badge links to.
+  source: {url: string; label: string} | null;
   hasUnsavedChanges: boolean;
   // Whether the animation is one of the browser's animations, which can be saved as a copy.
   saved: boolean;
@@ -40,6 +42,8 @@ interface Props {
   onShare: () => void;
   onRender: () => void;
 }
+
+const SAVE_COPY_NOTE = "Saving keeps a copy in your animations, and leaves this one as it is";
 
 export default function AppHeader(props: Props) {
   const {phone, titleInput} = props;
@@ -70,10 +74,18 @@ export default function AppHeader(props: Props) {
         }}
       />
       {props.copyOf &&
-        <Tooltip label="Saving keeps a copy in your animations, and leaves this one as it is" withArrow>
-          <Badge variant="light" color="gray" size="sm" className="sourceBadge">
-            {props.copyOf === "example" ? "Example" : "Shared"}
-          </Badge>
+        <Tooltip
+          withArrow multiline maw={340}
+          label={<>{props.source && <>{props.source.label}<br /></>}{SAVE_COPY_NOTE}</>}
+        >
+          {props.source
+            ? <Badge
+                variant="light" color="gray" size="sm" className="sourceBadge" rightSection={<TbExternalLink />}
+                component="a" href={props.source.url} target="_blank" rel="noopener noreferrer"
+              >Shared</Badge>
+            : <Badge variant="light" color="gray" size="sm" className="sourceBadge">
+                {props.copyOf === "example" ? "Example" : "Shared"}
+              </Badge>}
         </Tooltip>}
       <Group gap={4} wrap="nowrap" className="headerActions headerEnd">
         <Menu>

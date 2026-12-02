@@ -36,6 +36,9 @@ link opens the new version.
   the file (it must send an `Access-Control-Allow-Origin` header). GitHub, GitHub Pages and most
   static hosting do.
 
+An animation opened from one of these links has a Shared badge next to its title until you save it.
+Click the badge to open the gist on GitHub, or the file itself, in a new tab.
+
 File → Import takes any of these links: a smoothstep.io link, a gist's address, a file's page on
 github.com, or a file's address. It adds the animation to the ones saved in your browser, with its
 images. Whoever opens a link someone sent them gets the images too, and they're kept in their browser

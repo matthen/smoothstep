@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ANIMATION_FORMAT } from './archive';
 import { EMPTY_TEXTURE, newDocument, type AnimationDocument } from './document';
 import { embedCode } from '../dialogs/Share';
-import { isBrokenShareLink, parseHash, routeFromLink, routeHash } from './routes';
+import { isBrokenShareLink, parseHash, routeFromLink, routeHash, routeSource } from './routes';
 import { appLink, decodeDocument, encodeDocument, loadRoute, readAnimationFile, ShareError } from './share';
 
 const PNG_DATA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -127,6 +127,14 @@ describe("routeFromLink", () => {
     expect(routeFromLink("https://example.com/a.json")).toEqual({kind: "url", url: "https://example.com/a.json"});
     expect(routeFromLink("not a link")).toBeNull();
     expect(routeFromLink("file:///home/a.json")).toBeNull();
+  });
+});
+
+describe("routeSource", () => {
+  it("links a gist or a file to where it lives, and nothing for an address it can't read", () => {
+    expect(routeSource({kind: "gist", id: "aa11bb22"})?.url).toBe("https://gist.github.com/aa11bb22");
+    expect(routeSource({kind: "url", url: "https://example.com/a.json"})?.label).toBe("Open the file on example.com");
+    expect(routeSource({kind: "url", url: "https://exa mple.com/a.json"})).toBeNull();
   });
 });
 

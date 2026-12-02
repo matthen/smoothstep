@@ -68,6 +68,20 @@ describe("exportAll", () => {
     expect(manifest.animations.map(a => a.id)).toEqual(["aaaa0000d002", "aaaa0000d001"]);
     expect(files["images/aaaa00000001.jpg"]).toEqual(JPEG);
   });
+
+  it("writes a malformed record as stored rather than failing the whole zip", async () => {
+    await seed();
+    const broken: Partial<AnimationDocument> = docWithTexture("Broken", null);
+    delete broken.textures;
+    await localStore.putDocument({
+      id: "aaaa0000d003", title: "Broken", created: 5000, modified: 6000,
+      json: broken as AnimationDocument, thumbnail: null,
+    });
+    const files = unzipSync(new Uint8Array(await (await exportAll()).blob.arrayBuffer()));
+    expect(JSON.parse(strFromU8(files["animations/aaaa0000d003.json"]!))).toEqual(JSON.parse(JSON.stringify(broken)));
+    const plain = JSON.parse(strFromU8(files["animations/aaaa0000d002.json"]!)) as Record<string, unknown>;
+    expect(plain.textures).toBeUndefined();
+  });
 });
 
 describe("importFiles", () => {

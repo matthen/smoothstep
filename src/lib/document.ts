@@ -277,45 +277,8 @@ export function parseDocument(value: unknown): AnimationDocument {
   if (!isAspectRatio(aspectRatio)) {
     fail("aspectRatio");
   }
-  if (!Array.isArray(json.textures)) {fail("textures");}
-  const textures = (json.textures as unknown[]).map((texture, i): TextureSlot => {
-    if (!isRecord(texture) || typeof texture.url !== "string" || texture.id !== "iTexture" + i) {
-      fail("texture " + i);
-    }
-    const t = texture as Record<string, unknown>;
-    return {id: t.id as string, url: t.url as string, isUserUploaded: t.isUserUploaded === true};
-  });
-  if (!Array.isArray(json.variables) || json.variables.length !== NUM_VARIABLES) {fail("variables");}
-  const variables = (json.variables as unknown[]).map((variable, i): Variable => {
-    if (!isRecord(variable) || !Array.isArray(variable.transitions)) {fail("variable " + i);}
-    const transitions = ((variable as Record<string, unknown>).transitions as unknown[]).map(t => {
-      const r = isRecord(t) ? t : {};
-      const startValue = numericValue(r.startValue);
-      const endValue = numericValue(r.endValue);
-      // Times are kept to a hundredth of a second, one decimal place of a tenth.
-      const startDSecs = typeof r.startDSecs === "number" ? Math.round(r.startDSecs * 10) / 10 : NaN;
-      const endDSecs = typeof r.endDSecs === "number" ? Math.round(r.endDSecs * 10) / 10 : NaN;
-      const ok = isRecord(t) && Number.isFinite(startDSecs) && startDSecs >= 0 &&
-        Number.isFinite(endDSecs) && endDSecs > startDSecs &&
-        startValue !== null && endValue !== null &&
-        (TRANSITION_TYPES as readonly unknown[]).includes(r.type);
-      if (!ok) {fail("transition in variable " + i);}
-      return {
-        startDSecs, endDSecs,
-        startValue: startValue!, endValue: endValue!,
-        type: r.type as TransitionType,
-      };
-    });
-    // The slider's fields are optional, and left out unless they're finite numbers.
-    const v = variable as Record<string, unknown>;
-    const slider: Partial<Variable> = {};
-    for (const key of ["value", "min", "max"] as const) {
-      if (typeof v[key] === "number" && Number.isFinite(v[key])) {
-        slider[key] = v[key];
-      }
-    }
-    return {transitions, ...slider};
-  });
+  const textures = parseTextures(json.textures);
+  const variables = parseVariables(json.variables);
   if (json.buffers !== undefined && (!Array.isArray(json.buffers) || json.buffers.length > MAX_BUFFERS)) {
     fail("buffers");
   }
@@ -345,6 +308,96 @@ export function parseDocument(value: unknown): AnimationDocument {
     textures,
     variables,
   };
+}
+
+// Each entry's slot: the number in its id (iTexture3, iFloat12), or for an entry without one, its place
+// in the list, as older files list every slot in order. Slots it leaves out stay empty.
+function slotIndexes(entries: unknown, prefix: string, count: number): Map<number, Record<string, unknown>> {
+  const fail = (message: string): never => {throw new InvalidDocumentError(message);};
+  if (entries === undefined) {
+    return new Map();
+  }
+  if (!Array.isArray(entries) || entries.length > count) {fail(prefix);}
+  const slots = new Map<number, Record<string, unknown>>();
+  const idPattern = new RegExp(`^${prefix}(0|[1-9]\\d?)$`);
+  (entries as unknown[]).forEach((entry, i) => {
+    if (!isRecord(entry)) {fail(prefix + " " + i);}
+    const {id} = entry as Record<string, unknown>;
+    const slot = id === undefined ? i : Number(typeof id === "string" ? idPattern.exec(id)?.[1] : NaN);
+    if (!(slot < count) || slots.has(slot)) {fail(prefix + " " + i);}
+    slots.set(slot, entry as Record<string, unknown>);
+  });
+  return slots;
+}
+
+function parseTextures(entries: unknown): TextureSlot[] {
+  const slots = slotIndexes(entries, "iTexture", NUM_TEXTURES);
+  return emptyTextures().map((empty, i) => {
+    const t = slots.get(i);
+    if (t === undefined) {
+      return empty;
+    }
+    if (typeof t.url !== "string") {throw new InvalidDocumentError("iTexture " + i);}
+    return {id: empty.id, url: t.url, isUserUploaded: t.isUserUploaded === true};
+  });
+}
+
+function parseVariables(entries: unknown): Variable[] {
+  const slots = slotIndexes(entries, "iFloat", NUM_VARIABLES);
+  return emptyVariables().map((empty, i) => {
+    const variable = slots.get(i);
+    return variable === undefined ? empty : parseVariable(variable, i);
+  });
+}
+
+function parseVariable(variable: Record<string, unknown>, i: number): Variable {
+  const fail = (message: string): never => {throw new InvalidDocumentError(message);};
+  if (variable.transitions !== undefined && !Array.isArray(variable.transitions)) {fail("variable " + i);}
+  const transitions = ((variable.transitions ?? []) as unknown[]).map((t): Transition => {
+    const r = isRecord(t) ? t : {};
+    const startValue = numericValue(r.startValue);
+    const endValue = numericValue(r.endValue);
+    // Times are kept to a hundredth of a second, one decimal place of a tenth.
+    const startDSecs = typeof r.startDSecs === "number" ? Math.round(r.startDSecs * 10) / 10 : NaN;
+    const endDSecs = typeof r.endDSecs === "number" ? Math.round(r.endDSecs * 10) / 10 : NaN;
+    const ok = isRecord(t) && Number.isFinite(startDSecs) && startDSecs >= 0 &&
+      Number.isFinite(endDSecs) && endDSecs > startDSecs &&
+      startValue !== null && endValue !== null &&
+      (TRANSITION_TYPES as readonly unknown[]).includes(r.type);
+    if (!ok) {fail("transition in variable " + i);}
+    return {
+      startDSecs, endDSecs,
+      startValue: startValue!, endValue: endValue!,
+      type: r.type as TransitionType,
+    };
+  });
+  // The slider's fields are optional, and left out unless they're finite numbers.
+  const slider: Partial<Variable> = {};
+  for (const key of ["value", "min", "max"] as const) {
+    const value = variable[key];
+    if (typeof value === "number" && Number.isFinite(value)) {
+      slider[key] = value;
+    }
+  }
+  return {transitions, ...slider};
+}
+
+// The document as files and links save it: only the texture slots and iFloat rows that aren't empty,
+// each with its id, and no fields that say what leaving them out would.
+export function documentJSON(doc: AnimationDocument): Record<string, unknown> {
+  const textures = doc.textures.flatMap(({id, url, isUserUploaded}) =>
+    isUserUploaded ? [{id, url, isUserUploaded}] : url === EMPTY_TEXTURE ? [] : [{id, url}]);
+  const variables = doc.variables.flatMap(({transitions, ...slider}, i) =>
+    transitions.length === 0 && Object.keys(slider).length === 0 ? [] :
+      [{id: "iFloat" + i, ...(transitions.length > 0 ? {transitions} : {}), ...slider}]);
+  const json: Record<string, unknown> = {...doc, textures, variables};
+  if (textures.length === 0) {
+    delete json.textures;
+  }
+  if (variables.length === 0) {
+    delete json.variables;
+  }
+  return json;
 }
 
 // JSON with object keys sorted, so equal documents compare equal whatever wrote them.

@@ -4,7 +4,7 @@ import { deflateSync, Inflate, strFromU8, strToU8 } from 'fflate';
 
 import { ANIMATION_FORMAT, readMediaDataURL } from './archive';
 import { asset } from './config';
-import { EMPTY_TEXTURE, InvalidDocumentError, parseDocument, type AnimationDocument } from './document';
+import { documentJSON, EMPTY_TEXTURE, InvalidDocumentError, parseDocument, type AnimationDocument } from './document';
 import { MAX_IMAGE_DIM } from './localStore';
 import { isVideoType, mediaType, videoProblem } from './media';
 import type { Route } from './routes';
@@ -51,7 +51,7 @@ export function encodeDocument(doc: AnimationDocument): string {
     ...doc,
     textures: doc.textures.map(t => t.isUserUploaded ? {...t, url: EMPTY_TEXTURE, isUserUploaded: false} : t),
   };
-  return toBase64URL(deflateSync(strToU8(JSON.stringify(shared)), {level: 9}));
+  return toBase64URL(deflateSync(strToU8(JSON.stringify(documentJSON(shared))), {level: 9}));
 }
 
 // A link carries no images, only code and timelines, and the largest example is about 10 kB of it.

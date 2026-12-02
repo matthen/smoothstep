@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  canonicalJSON, canvasLayer, EMPTY_TEXTURE, layerTextureURLs, MAX_BUFFERS, newDocument, parseDocument,
-  InvalidDocumentError, sameExtras, shaderExtras, sliderRange, variableValue, variableValues, withCanvasLayer,
-  type Transition,
+  canonicalJSON, canvasLayer, documentJSON, EMPTY_TEXTURE, emptyVariables, layerTextureURLs, MAX_BUFFERS, newDocument,
+  NUM_TEXTURES, parseDocument, InvalidDocumentError, sameExtras, shaderExtras, sliderRange, variableValue, variableValues,
+  withCanvasLayer, type AnimationDocument, type Transition,
 } from './document';
 
 describe("layerTextureURLs", () => {
@@ -134,10 +134,12 @@ describe("parseDocument", () => {
     ["an aspect ratio wider than 10:1", (d: Record<string, unknown>) => {d.aspectRatio = [11, 1];}],
     ["an aspect ratio over 100", (d: Record<string, unknown>) => {d.aspectRatio = [200, 100];}],
     ["string aspect ratios", (d: Record<string, unknown>) => {d.aspectRatio = ["1", "1"];}],
-    ["15 variables", (d: Record<string, unknown>) => {(d.variables as unknown[]).pop();}],
-    ["a misnumbered texture", (d: Record<string, unknown>) => {
+    ["17 variables", (d: Record<string, unknown>) => {(d.variables as unknown[]).push({transitions: []});}],
+    ["two textures for one slot", (d: Record<string, unknown>) => {
       (d.textures as {id: string}[])[1]!.id = "iTexture7";
     }],
+    ["an iFloat past the last", (d: Record<string, unknown>) => {d.variables = [{id: "iFloat16", transitions: []}];}],
+    ["an id for the wrong kind of slot", (d: Record<string, unknown>) => {d.variables = [{id: "iTexture1"}];}],
     ["a backwards transition", (d: Record<string, unknown>) => {
       (d.variables as {transitions: unknown[]}[])[0]!.transitions.push(
         {startDSecs: 10, endDSecs: 10, startValue: 0, endValue: 1, type: "linear"});
@@ -150,6 +152,45 @@ describe("parseDocument", () => {
     const doc = JSON.parse(JSON.stringify(newDocument())) as Record<string, unknown>;
     change(doc);
     expect(() => parseDocument(doc)).toThrow(InvalidDocumentError);
+  });
+});
+
+describe("documentJSON", () => {
+  function busyDocument(): AnimationDocument {
+    const doc = withCanvasLayer({...newDocument(), shared: "float x;", buffers: [{code: "b"}]},
+      {kind: "canvas2d", code: "c", overlay: false});
+    doc.textures[2] = {id: "iTexture2", url: "noise.png", isUserUploaded: false};
+    doc.textures[5] = {id: "iTexture5", url: "0a1b2c", isUserUploaded: true};
+    doc.variables[3] = {transitions: [], value: 0};
+    doc.variables[15] = {transitions: [], min: -1, max: 2};
+    return doc;
+  }
+
+  it("reads back as the same document", () => {
+    for (const doc of [newDocument(), busyDocument(), {...newDocument(), variables: emptyVariables()}]) {
+      expect(parseDocument(JSON.parse(JSON.stringify(documentJSON(doc))))).toEqual(doc);
+    }
+  });
+
+  it("leaves out empty texture slots and iFloat rows, and fields left at their defaults", () => {
+    const json = documentJSON(busyDocument());
+    expect(json.textures).toEqual([{id: "iTexture2", url: "noise.png"}, {id: "iTexture5", url: "0a1b2c", isUserUploaded: true}]);
+    expect(json.variables).toEqual([
+      {id: "iFloat0", transitions: newDocument().variables[0]!.transitions},
+      {id: "iFloat3", value: 0},
+      {id: "iFloat15", min: -1, max: 2},
+    ]);
+    const empty = documentJSON({...newDocument(), variables: emptyVariables()});
+    expect("textures" in empty || "variables" in empty).toBe(false);
+  });
+
+  it("reads files that list every slot in order, as older files do, as before", () => {
+    const old = JSON.parse(JSON.stringify(busyDocument())) as Record<string, unknown>;
+    expect((old.textures as unknown[]).length).toBe(NUM_TEXTURES);
+    expect(parseDocument(old)).toEqual(busyDocument());
+    // Entries without ids take their place in the list, whatever comes after.
+    old.variables = (old.variables as unknown[]).slice(0, 4);
+    expect(parseDocument(old).variables).toEqual(busyDocument().variables.map((v, i) => i < 4 ? v : {transitions: []}));
   });
 });
 

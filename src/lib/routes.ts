@@ -103,3 +103,18 @@ export function routeFromLink(text: string): Route | null {
   }
   return {kind: "url", url: url.href};
 }
+
+// Where a shared animation's file lives online, to open it there: a gist's page, or the file's address.
+export function routeSource(route: Route): {url: string; label: string} | null {
+  if (route.kind === "gist") {
+    return {url: "https://gist.github.com/" + route.id, label: "Open the gist on GitHub"};
+  }
+  if (route.kind === "url" && /^https?:\/\//i.test(route.url)) {
+    try {
+      return {url: route.url, label: "Open the file on " + new URL(route.url).host};
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
