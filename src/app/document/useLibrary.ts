@@ -35,17 +35,22 @@ interface Options {
   // Shows the Open dialog, or closes the dialog showing.
   setOpenDialog: (open: boolean) => void;
   showTip: (event: TipEvent) => void;
+  // Runs before each save, and may change the code, as Format on save does.
+  beforeSave?: () => Promise<void>;
 }
 
 export function useLibrary(
-  {doc, documentId, sharedFrom, hasUnsavedChanges, dispatch, loading, canvasRef, setAlert, setOpenDialog, showTip}: Options,
+  {
+    doc, documentId, sharedFrom, hasUnsavedChanges, dispatch, loading, canvasRef, setAlert, setOpenDialog, showTip,
+    beforeSave,
+  }: Options,
 ) {
   // Bumped when files are added to the browser's animations, so the Open dialog lists them.
   const [libraryVersion, setLibraryVersion] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const saving = useRef(false);
 
-  const save = async (asCopy: boolean, copyTitle?: string) => {
+  const writeSave = async (asCopy: boolean, copyTitle?: string) => {
     // Saving before the animation has loaded would overwrite it with the default document, and
     // two overlapping first saves would make two copies.
     if (loading || saving.current) {
@@ -76,6 +81,20 @@ export function useLibrary(
     } finally {
       saving.current = false;
     }
+  };
+  const writeSaveRef = useLatest(writeSave);
+
+  const save = async (asCopy: boolean, copyTitle?: string) => {
+    if (beforeSave && !loading && !saving.current) {
+      saving.current = true;
+      try {
+        await beforeSave();
+      } finally {
+        saving.current = false;
+      }
+    }
+    // The latest, which has any code beforeSave changed.
+    await writeSaveRef.current(asCopy, copyTitle);
   };
 
   // Ctrl/Cmd-S outside the code editor (the editor handles its own).

@@ -16,6 +16,8 @@ export interface CodeEditorProps {
   onChange(code: string, isHelperChange: boolean): void;
   onBuild(): void;
   onSave(): void;
+  // Shift-Alt-F.
+  onFormat?(): void;
   lineErrors: LineError[];
   // Kept but not shown, so another tab's editor keeps its undo history, cursor and scroll.
   hidden?: boolean;
@@ -61,14 +63,15 @@ export function insertCode(view: EditorView, code: string) {
 }
 
 export default function CodeEditor({
-  value, onChange, onBuild, onSave, lineErrors, hidden, language = "glsl", autoFocus, skeleton, onFixed, lastFrame,
-  onView, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit, onPickerRelease,
+  value, onChange, onBuild, onSave, onFormat, lineErrors, hidden, language = "glsl", autoFocus, skeleton, onFixed,
+  lastFrame, onView, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit, onPickerRelease,
 }: CodeEditorProps) {
   const parentRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const extensionsRef = useRef<Extension | null>(null);
   const callbacksRef = useRef({
-    onChange, onBuild, onSave, onFixed, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit, onPickerRelease,
+    onChange, onBuild, onSave, onFormat, onFixed, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit,
+    onPickerRelease,
   });
   const lineErrorsRef = useRef(lineErrors);
   // The code the editor last reported or was given, so our own edits coming back as `value` are ignored.
@@ -81,7 +84,8 @@ export default function CodeEditor({
 
   useLayoutEffect(() => {
     callbacksRef.current = {
-      onChange, onBuild, onSave, onFixed, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit, onPickerRelease,
+      onChange, onBuild, onSave, onFormat, onFixed, definitionElsewhere, onShowExpression, codeTabs, onPickerEdit,
+      onPickerRelease,
     };
     lineErrorsRef.current = lineErrors;
   });
@@ -95,6 +99,7 @@ export default function CodeEditor({
       editorExtensions({
         onBuild: () => callbacksRef.current.onBuild(),
         onSave: () => callbacksRef.current.onSave(),
+        onFormat: () => callbacksRef.current.onFormat?.(),
         onFixed: () => callbacksRef.current.onFixed?.(),
         definitionElsewhere: (name) => callbacksRef.current.definitionElsewhere?.(name) ?? null,
         ...(onShowExpression ? { onShowExpression: (view, range) => callbacksRef.current.onShowExpression?.(view, range) } : {}),

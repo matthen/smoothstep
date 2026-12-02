@@ -1,12 +1,12 @@
 // The pane with the code tabs, each tab's editor, and the docs.
-import { Button, Switch, Text, Tooltip } from '@mantine/core';
+import { Button, Switch, Tooltip } from '@mantine/core';
 import type { EditorView } from '@codemirror/view';
 import { lazy, Suspense } from 'react';
 import { TbHammer } from 'react-icons/tb';
 
 import CodeEditor from '../../editor/CodeEditor';
 import type { Range } from '../../editor/glslDefinitions';
-import ShaderTabs, { shaderCaption, shaderName, starterFunction } from '../../editor/ShaderTabs';
+import ShaderTabs, { shaderName, starterFunction } from '../../editor/ShaderTabs';
 import { canvasLayer, withCanvasLayer } from '../../lib/document';
 import type { ShaderId } from '../../render/Renderer';
 import type { useCodeTabs } from './useCodeTabs';
@@ -20,6 +20,7 @@ interface Props {
   tabs: ReturnType<typeof useCodeTabs>;
   onBuild: () => void;
   onSave: () => void;
+  onFormat: (tab: ShaderId) => void;
   // A fix for a build error was applied, so the code should build again.
   onFixed: () => void;
   onCodeChange: (tab: ShaderId, code: string, isHelperChange: boolean) => void;
@@ -30,7 +31,8 @@ interface Props {
 }
 
 export default function EditorPane({
-  docState, tabs, onBuild, onSave, onFixed, onCodeChange, onShowExpression, onView, onPickerEdit, onPickerRelease,
+  docState, tabs, onBuild, onSave, onFormat, onFixed, onCodeChange, onShowExpression, onView, onPickerEdit,
+  onPickerRelease,
 }: Props) {
   const {doc, layer, buildState, errorShader, lineErrors, layerErrors} = docState;
   const {codeTab, docs, docsShown, showCodeTab, codeTabs} = tabs;
@@ -62,29 +64,26 @@ export default function EditorPane({
         onAddShared={() => showCodeTab(docState.addShared())} onRemoveShared={() => showRemoved(docState.removeShared())}
         onChooseDocs={() => tabs.setDocsShown(true)} onCloseDocs={tabs.closeDocs}
       />
-      {/* Captions say how the tabs relate, so a lone Image.glsl tab has none. */}
-      {!docsShown && codeTabs.length > 1 && <div className="codeCaption">
-        {layer && codeTab === "canvas" &&
-          <Tooltip
-            label="Off: the drawing only shows where a shader reads iCanvas2D" position="bottom-start" openDelay={400}
-          >
-            <div>
-              <Switch
-                size="xs" className="overlaySwitch" label="Draw over the image" checked={layer.overlay}
-                onChange={event => {
-                  const overlay = event.currentTarget.checked;
-                  docState.edit(d => withCanvasLayer(d, {...canvasLayer(d)!, overlay}));
-                }}
-              />
-            </div>
-          </Tooltip>}
-        <Text size="xs" c="dimmed">{shaderCaption(codeTab)}</Text>
+      {!docsShown && layer && codeTab === "canvas" && <div className="overlayRow">
+        <Tooltip
+          label="Off: the drawing only shows where a shader reads iCanvas2D" position="bottom-start" openDelay={400}
+        >
+          <div>
+            <Switch
+              size="xs" className="overlaySwitch" label="Draw over the image" checked={layer.overlay}
+              onChange={event => {
+                const overlay = event.currentTarget.checked;
+                docState.edit(d => withCanvasLayer(d, {...canvasLayer(d)!, overlay}));
+              }}
+            />
+          </div>
+        </Tooltip>
       </div>}
       {codeTabs.map(({tab, code}) =>
         <CodeEditor
           key={tab} value={code} hidden={docsShown || tab !== codeTab} language={tab === "canvas" ? "javascript" : "glsl"}
           onChange={(changed, isHelperChange) => onCodeChange(tab, changed, isHelperChange)}
-          onBuild={onBuild} onSave={onSave}
+          onBuild={onBuild} onSave={onSave} onFormat={() => onFormat(tab)}
           lineErrors={tab === "canvas" ? layerErrors : errorShader === tab ? lineErrors : []}
           autoFocus={tab === docState.justAdded}
           skeleton={starterFunction(tab)} onFixed={onFixed}

@@ -1,9 +1,11 @@
 import { autocompletion, nextSnippetField, type Completion } from '@codemirror/autocomplete';
+import { indentUnit } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { lastFrameName } from './completion';
+import { INDENT } from './extensions';
 import { canvas2dSnippetCompletions, glslSnippetCompletions } from './snippets';
 
 let view: EditorView | null = null;
@@ -12,7 +14,7 @@ afterEach(() => view?.destroy());
 function editor(doc: string, lastFrame?: string) {
   view = new EditorView({
     parent: document.body,
-    state: EditorState.create({doc, extensions: [autocompletion(), lastFrame ? lastFrameName.of(lastFrame) : []]}),
+    state: EditorState.create({doc, extensions: [autocompletion(), indentUnit.of(INDENT), lastFrame ? lastFrameName.of(lastFrame) : []]}),
   });
   return view;
 }
@@ -42,12 +44,12 @@ describe('snippets', () => {
   });
 
   it('indent each line to match the line they start on', () => {
-    const v = editor('function draw(ctx) {\n  dr');
+    const v = editor('function draw(ctx) {\n    dr');
     pick(v, named(canvas2dSnippetCompletions(), 'drawList'), 'dr');
     const lines = v.state.doc.toString().split('\n');
-    expect(lines[1]).toBe('  drawList(ctx, [');
-    expect(lines[2]).toBe('    Set({fillStyle: "orange"}),');
-    expect(lines.at(-1)).toBe('  ]);');
+    expect(lines[1]).toBe('    drawList(ctx, [');
+    expect(lines[2]).toBe("        Set({ fillStyle: 'orange' }),");
+    expect(lines.at(-1)).toBe('    ]);');
   });
 
   it("add a library's import line at the top, once", () => {
@@ -55,7 +57,7 @@ describe('snippets', () => {
     const planck = named(canvas2dSnippetCompletions(), 'planck');
     pick(v, planck, 'pla');
     const code = v.state.doc.toString();
-    expect(code.startsWith('import planck from "planck";\n\n// Physics\nlet x = 1;\nlet world, ball;')).toBe(true);
+    expect(code.startsWith("import planck from 'planck';\n\n// Physics\nlet x = 1;\nlet world, ball;")).toBe(true);
     expect(selected(v)).toBe('-10');
 
     v.dispatch({changes: {from: v.state.doc.length, insert: '\npla'}});

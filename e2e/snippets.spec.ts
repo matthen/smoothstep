@@ -54,14 +54,14 @@ test("Canvas2D snippets insert with Tab stops, and build", async ({page, context
   await snippet(page, "textures", "textures");
   await tab(page, 1);
   const code = await editorCode(page);
-  expect(code).toContain('Set({fillStyle: "tomato"})');
-  expect(code).toMatch(/\]\);\n {2}\/\/ Rub out.*\n(.*\n){4} {2}const image = textures\[0\];/);
+  expect(code).toContain("Set({ fillStyle: 'tomato' })");
+  expect(code).toMatch(/\]\);\n {4}\/\/ Rub out.*\n(.*\n){4} {4}const image = textures\[0\];/);
   await expectBuilds(page);
 
   await clear(page);
   await snippet(page, "planck", "planck");
   await tab(page, 2);
-  expect(await editorCode(page)).toMatch(/^import planck from "planck";\n\nlet world, ball;/);
+  expect(await editorCode(page)).toMatch(/^import planck from 'planck';\n\nlet world, ball;/);
   await expectBuilds(page);
 
   await setCode(page, "function draw(ctx, {data}) {\n  clear(ctx);\n  ctx.fillText(data.sides, 100, 100);\n}\n");

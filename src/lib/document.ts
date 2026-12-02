@@ -86,14 +86,14 @@ export interface AnimationDocument {
 
 // The mainImage a missing one's error offers to insert.
 export const DEFAULT_MAIN_IMAGE = `void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  // Compute coordinates that range from x = 0 to 1 and y = 0 to 1.
-  vec2 uv = fragCoord / iResolution.xy;
+    // Compute coordinates that range from x = 0 to 1 and y = 0 to 1.
+    vec2 uv = fragCoord / iResolution.xy;
 
-  // Compute a color that varies with uv.x, uv.y and iTime.
-  vec3 col = 0.5 + 0.5 * cos(iTime + uv.xyx + vec3(0, 2, 4));
+    // Compute a color that varies with uv.x, uv.y and iTime.
+    vec3 col = 0.5 + 0.5 * cos(iTime + uv.xyx + vec3(0, 2, 4));
 
-  // Output the colour for this pixel.
-  fragColor = vec4(col, 1.0);
+    // Output the colour for this pixel.
+    fragColor = vec4(col, 1.0);
 }`;
 
 export const DEFAULT_CODE = `// Getting started? Try the tutorial in [Help → Tutorial].
@@ -102,14 +102,14 @@ export const DEFAULT_CODE = `// Getting started? Try the tutorial in [Help → T
 #define phase iFloat0
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  // Compute coordinates that range from x = 0 to 1 and y = 0 to 1.
-  vec2 uv = fragCoord / iResolution.xy;
+    // Compute coordinates that range from x = 0 to 1 and y = 0 to 1.
+    vec2 uv = fragCoord / iResolution.xy;
 
-  // Compute a color that varies with uv.x, uv.y and phase. cos repeats every 2π, so it loops smoothly.
-  vec3 col = 0.5 + 0.5 * cos(phase + 2.0 * uv.xyx + vec3(0, 2, 4));
+    // Compute a color that varies with uv.x, uv.y and phase. cos repeats every 2π, so it loops smoothly.
+    vec3 col = 0.5 + 0.5 * cos(phase + 2.0 * uv.xyx + vec3(0, 2, 4));
 
-  // Output the colour for this pixel.
-  fragColor = vec4(col, 1.0);
+    // Output the colour for this pixel.
+    fragColor = vec4(col, 1.0);
 }`;
 
 // The built-in image an empty texture slot holds.
@@ -118,10 +118,10 @@ export const EMPTY_TEXTURE = "special/black.png";
 // A new buffer's mainImage, which draws what it drew last frame, so the image can read it.
 export function bufferMainImage(index: number): string {
   return `void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-  vec2 uv = fragCoord / iResolution.xy;
-  vec4 last = texture(iBuffer${index}, uv);
-  vec4 now = vec4(uv, 0.5 + 0.5 * sin(iTime), 1.);
-  fragColor = mix(last, now, 0.05);
+    vec2 uv = fragCoord / iResolution.xy;
+    vec4 last = texture(iBuffer${index}, uv);
+    vec4 now = vec4(uv, 0.5 + 0.5 * sin(iTime), 1.);
+    fragColor = mix(last, now, 0.05);
 }`;
 }
 
@@ -133,26 +133,26 @@ export function newBufferCode(index: number): string {
 }
 
 // A new Canvas2D layer's draw: a line of text, bobbing gently.
-export const NEW_CANVAS_DRAW = `function draw(ctx, {time}) {
-  clear(ctx);
-  ctx.fillStyle = "white";
-  ctx.font = "600 80px Inter";
-  ctx.fillText("Hello, canvas", 80, 540 + 40 * Math.sin(time));
+export const NEW_CANVAS_DRAW = `function draw(ctx, { time }) {
+    clear(ctx);
+    ctx.fillStyle = 'white';
+    ctx.font = '600 80px Inter';
+    ctx.fillText('Hello, canvas', 80, 540 + 40 * Math.sin(time));
 }`;
 
 export const NEW_CANVAS_CODE = `// Draws over the image each frame; shaders read it as iCanvas2D. See [the Canvas2D layer](docs/canvas2d).
 
 // Runs at the start, before the first draw: after each build and when the animation starts again.
 // Whatever it returns is data in draw.
-function setup({width, height}) {
-  return {message: "Hello, canvas"};
+function setup({ width, height }) {
+    return { message: 'Hello, canvas' };
 }
 
-function draw(ctx, {time, data}) {
-  clear(ctx);
-  ctx.fillStyle = "white";
-  ctx.font = "600 80px Inter";
-  ctx.fillText(data.message, 80, 540 + 40 * Math.sin(time));
+function draw(ctx, { time, data }) {
+    clear(ctx);
+    ctx.fillStyle = 'white';
+    ctx.font = '600 80px Inter';
+    ctx.fillText(data.message, 80, 540 + 40 * Math.sin(time));
 }
 `;
 
