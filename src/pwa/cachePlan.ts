@@ -6,8 +6,8 @@ export interface CachePlan {
   version: string;
   // Fetched when the worker installs: everything the app needs to start and run offline.
   precache: Record<string, string>;
-  // Kept the first time they're used: built-in textures, the examples with their previews, and the
-  // docs' screenshots.
+  // Kept the first time they're used: built-in textures, the examples with their previews, the docs'
+  // screenshots and the code formatters.
   runtime: Record<string, string>;
 }
 
@@ -15,6 +15,8 @@ export const WORKER_FILE = "sw.js";
 export const REVISION_LENGTH = 16;
 
 const RUNTIME_DIRS = ["examples/", "images/textures/", "docs/images/"];
+// The code formatters' chunks and clang-format's 2.5 MB WebAssembly, named in vite.config.ts and src/editor/format.ts.
+const FORMATTER = /^assets\/(clang-format|formatGlsl|formatJavaScript|prettier|prettier-babel)-[\w-]+\.(js|wasm)$/;
 // Files only search engines, social sites and old Windows tiles ask for.
 const NOT_CACHED = new Set([WORKER_FILE, "robots.txt", "browserconfig.xml", "mstile-150x150.png", "share.png"]);
 
@@ -23,7 +25,8 @@ export function cachePolicy(path: string): "precache" | "runtime" | "none" {
     return "none";
   }
   // Browsers with service workers all take .woff2, so they never ask for a font's .woff fallback.
-  return RUNTIME_DIRS.some(dir => path.startsWith(dir)) || path.endsWith(".woff") ? "runtime" : "precache";
+  return RUNTIME_DIRS.some(dir => path.startsWith(dir)) || path.endsWith(".woff") || FORMATTER.test(path) ?
+    "runtime" : "precache";
 }
 
 // The plan for a build, from each file's revision. `hash` makes the version from them.
