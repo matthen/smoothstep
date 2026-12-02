@@ -9,6 +9,7 @@ These are also in the app, under Help → Keyboard shortcuts.
 |---|---|
 | `Shift + Enter` or `Mod + Enter` | build the code |
 | `Mod + S` | save the animation in this browser (this works outside the editor too) |
+| `Shift + Alt + F` | format the code in this tab ([Formatting](#formatting)) |
 | `Mod + F` | find |
 | `Mod + G` | find the next match |
 | `Shift + Mod + G` | find the previous match |
@@ -94,3 +95,16 @@ A Markdown link into these docs opens them in the Docs tab, at that page and hea
 `docs/` without `.md`, and `drawlist` is the heading, as in the docs site's addresses. A link to the
 docs site itself, like `https://smoothstep.io/docs/canvas2d.html#drawlist`, opens the Docs tab
 too.
+
+## Formatting
+
+`Shift + Alt + F`, or File → Format code, tidies the layout of the code in the open tab. It indents
+by 4 spaces, puts spaces around operators and after words like `if` and `for`, keeps opening braces
+on the line before, and breaks lines longer than 120 characters. It only changes the spacing in a
+shader tab, which clang-format lays out. Prettier lays out the Canvas2D.js tab, and also switches
+strings to single quotes and adds semicolons and trailing commas. `Mod + Z` undoes the formatting
+in one step. If the code can't be formatted, for example because the JavaScript has a syntax error,
+it stays as it was and a message says why. Each formatter loads the first time you use it.
+
+Tick File → Format on save to format the code each time you save. It only formats the tabs you've
+changed since the last save. The setting starts off, and this browser remembers it.

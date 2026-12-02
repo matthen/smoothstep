@@ -1,8 +1,8 @@
 // The header, with the title, the File and Help menus, and the buttons for saving, sharing and rendering.
-import { ActionIcon, Badge, Button, Group, Kbd, Menu, Text, TextInput, Tooltip } from '@mantine/core';
+import { ActionIcon, Badge, Button, Checkbox, Group, Kbd, Menu, Text, TextInput, Tooltip } from '@mantine/core';
 import { useRef } from 'react';
 import {
-  TbBook, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload, TbFile,
+  TbBook, TbBraces, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload, TbFile,
   TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
 } from 'react-icons/tb';
 
@@ -10,7 +10,7 @@ import { asset, REPO_URL, TUTORIAL_HREF } from '../../lib/config';
 import { DOC_SECTIONS, type DocTarget } from '../../lib/docLinks';
 import { DEFAULT_TITLE, MAX_TITLE_LENGTH } from '../../lib/document';
 import { install, useCanInstall } from '../../pwa/install';
-import { MOD_KEY } from '../platform';
+import { isMac, MOD_KEY } from '../platform';
 
 interface Props {
   phone: boolean;
@@ -29,6 +29,10 @@ interface Props {
   onSaveCopy: () => void;
   onImport: () => void;
   onDownload: () => void;
+  // Formats the open code tab.
+  onFormat: () => void;
+  formatOnSave: boolean;
+  onFormatOnSaveChange: (on: boolean) => void;
   onDocumentation: () => void;
   onReference: (target: DocTarget) => void;
   onTour: () => void;
@@ -90,6 +94,17 @@ export default function AppHeader(props: Props) {
             >{props.copyOf ? "Save a copy" : "Save"}</Menu.Item>
             {props.saved &&
               <Menu.Item leftSection={<TbCopy />} onClick={props.onSaveCopy}>Save copy</Menu.Item>}
+            <Menu.Divider />
+            <Menu.Item
+              leftSection={<TbBraces />} onClick={props.onFormat}
+              rightSection={props.touch ? undefined : <Kbd size="xs">{isMac ? "⇧ ⌥ F" : "Shift Alt F"}</Kbd>}
+            >Format code</Menu.Item>
+            {/* A checkbox, not an item, so ticking it leaves the menu open. */}
+            <Checkbox
+              size="xs" label="Format on save" checked={props.formatOnSave} px="sm" py={8}
+              styles={{label: {fontSize: "var(--mantine-font-size-sm)"}}}
+              onChange={event => props.onFormatOnSaveChange(event.currentTarget.checked)}
+            />
             <Menu.Divider />
             <Menu.Item leftSection={<TbFileImport />} onClick={props.onImport}>
               Import…

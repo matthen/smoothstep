@@ -17,6 +17,10 @@ Thanks to the following open-source projects in particular:
 - [Mantine](https://mantine.dev/)
 - [uqr](https://github.com/unjs/uqr)
 - [marked](https://marked.js.org/), which turns these pages from Markdown into HTML
+- [Prettier](https://prettier.io/) (MIT licence), which formats the Canvas2D tab's JavaScript
+- [clang-format](https://clang.llvm.org/) (Apache 2.0 licence with LLVM exceptions),
+  which formats the shaders, in the WebAssembly build from [wasm-fmt](https://github.com/wasm-fmt/clang-format)
+  (MIT licence)
 - [WebGL](https://www.khronos.org/webgl/)
 - [Dracula theme](https://github.com/dracula/dracula-theme/)
 

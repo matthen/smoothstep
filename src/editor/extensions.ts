@@ -13,6 +13,7 @@ import {
 } from '@codemirror/view';
 import { tagHighlighter, tags as t } from '@lezer/highlight';
 import { glslCompletionSource } from './completion';
+import { editedSinceFormat } from './format';
 import { glslLanguage } from './glslLanguage';
 import { codeTabs, definitionElsewhere, goToDefinitionExtension, type CodeTabs, type DefinitionElsewhere } from './goToDefinition';
 import { lineErrors } from './lineErrors';
@@ -48,6 +49,8 @@ const insertTwoSpaces: Command = (view) => {
 export interface EditorCallbacks {
   onBuild(): void;
   onSave(): void;
+  // Shift-Alt-F, as in VS Code.
+  onFormat?(): void;
   // After an error's button inserts the missing draw or mainImage.
   onFixed?(): void;
   // For going to a definition in another tab.
@@ -82,6 +85,10 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
     callbacks.onSave();
     return true;
   };
+  const format: Command = () => {
+    callbacks.onFormat?.();
+    return true;
+  };
   return [
     Prec.highest(keymap.of([
       // Stopped here so the app's own document-level shortcuts don't fire a second time.
@@ -90,6 +97,7 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
       { key: 'Ctrl-Enter', run: build, stopPropagation: true },
       { key: 'Mod-s', run: save, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-s', run: save, preventDefault: true, stopPropagation: true },
+      { key: 'Shift-Alt-f', run: format, preventDefault: true, stopPropagation: true },
       { key: 'Ctrl-/', run: toggleComment },
       { key: 'Tab', run: (view) => acceptCompletion(view) || nextSnippetField(view) || insertTwoSpaces(view) },
       { key: 'Shift-Tab', run: (view) => prevSnippetField(view) || indentSelection(view) },
@@ -100,6 +108,7 @@ export function editorExtensions(callbacks: EditorCallbacks, language: EditorLan
     lineNumbers(),
     highlightSpecialChars(),
     history(),
+    editedSinceFormat,
     drawSelection(),
     indentOnInput(),
     // JavaScript brings its own highlighting and click helpers.
