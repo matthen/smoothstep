@@ -6,9 +6,15 @@ import { usePlayback } from './usePlayback';
 
 const {variables, duration} = newDocument();
 
-function render(autoplay: boolean, loading: boolean) {
-  return renderHook(({loading}) => usePlayback(duration, variables, {autoplay, loading, onLoop: vi.fn(), onRewind: vi.fn()}),
-    {initialProps: {loading}});
+interface Props {
+  waiting: boolean;
+  failed: boolean;
+}
+
+function render(autoplay: boolean, initialProps: Props = {waiting: false, failed: false}) {
+  return renderHook(({waiting, failed}: Props) =>
+    usePlayback(duration, variables, {autoplay, waiting, failed, onLoop: vi.fn(), onRewind: vi.fn()}),
+  {initialProps});
 }
 
 // Runs a second of animation frames.
@@ -23,25 +29,41 @@ describe("usePlayback", () => {
   afterEach(() => vi.useRealTimers());
 
   it("plays as the page opens, with autoplay", () => {
-    const {result} = render(true, false);
+    const {result} = render(true);
     expect(result.current.isPlaying).toBe(true);
     playASecond();
     expect(result.current.playhead.time).toBeGreaterThan(0.5);
   });
 
   it("stays paused at the start without autoplay", () => {
-    const {result} = render(false, false);
+    const {result} = render(false);
     expect(result.current.isPlaying).toBe(false);
     playASecond();
     expect(result.current.playhead.time).toBe(0);
   });
 
-  it("holds the playhead at the start until the animation has opened", () => {
-    const {result, rerender} = render(true, true);
+  it("holds the playhead at the start while waiting, then plays from there", () => {
+    const {result, rerender} = render(true, {waiting: true, failed: false});
     playASecond();
     expect(result.current.isPlaying).toBe(true);
     expect(result.current.playhead.time).toBe(0);
-    rerender({loading: false});
+    rerender({waiting: false, failed: false});
+    playASecond();
+    expect(result.current.playhead.time).toBeGreaterThan(0.5);
+  });
+
+  it("stops at the start when the animation couldn't be opened", () => {
+    const {result, rerender} = render(true, {waiting: true, failed: false});
+    rerender({waiting: false, failed: true});
+    expect(result.current.isPlaying).toBe(false);
+    playASecond();
+    expect(result.current.playhead.time).toBe(0);
+  });
+
+  it("plays again when pressed after a failed open", () => {
+    const {result} = render(true, {waiting: false, failed: true});
+    expect(result.current.isPlaying).toBe(false);
+    act(() => result.current.setIsPlaying(true));
     playASecond();
     expect(result.current.playhead.time).toBeGreaterThan(0.5);
   });

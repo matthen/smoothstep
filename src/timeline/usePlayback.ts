@@ -19,19 +19,28 @@ function lastAnswer(values: (time: number) => number[]): (time: number) => numbe
 interface Options {
   // Whether the animation plays as the page opens.
   autoplay: boolean;
-  // The animation is still opening, so the playhead waits at the start.
-  loading: boolean;
+  // The animation is still opening, or the welcome dialog is over it, so the playhead waits at the start.
+  waiting: boolean;
+  // The animation couldn't be opened, so it stops playing.
+  failed: boolean;
   // Hear when playing wraps back to the start, and when the playhead is put there.
   onLoop: () => void;
   onRewind: () => void;
 }
 
-export function usePlayback(duration: number, variables: Variable[], {autoplay, loading, onLoop, onRewind}: Options) {
+export function usePlayback(duration: number, variables: Variable[], {autoplay, waiting, failed, onLoop, onRewind}: Options) {
   const [playhead] = useState(() => new Playhead());
   const restartFrames = useCallback(() => playhead.restartSteps(), [playhead]);
-  const [mode, setMode] = useState<PlaybackMode>(autoplay ? PLAYING : PAUSED);
+  const [mode, setMode] = useState<PlaybackMode>(autoplay && !failed ? PLAYING : PAUSED);
+  const [wasFailed, setWasFailed] = useState(failed);
+  if (failed !== wasFailed) {
+    setWasFailed(failed);
+    if (failed) {
+      setMode(PAUSED);
+    }
+  }
   const isPlaying = showsPlaying(mode);
-  const advancing = mode.kind === "playing" && !loading;
+  const advancing = mode.kind === "playing" && !waiting;
   const setIsPlaying = useCallback((next: boolean | ((playing: boolean) => boolean)) =>
     setMode(m => withPlaying(m, typeof next === "function" ? next(showsPlaying(m)) : next)), []);
   const onScrubStart = useCallback(() => setMode(startScrub), []);

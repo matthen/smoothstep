@@ -205,10 +205,23 @@ test("the Canvas2D layer draws a video texture's frame at each step's time", asy
   await expectCenter(page, RED);
   expectFrames(await renderFrames(page));
 
-  // Opened again, the layer waits for the video to load rather than drawing without it.
+  // Opened again and paused before it can play, the layer waits for the video to load rather than drawing
+  // the first frame without it, which nothing would draw again.
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page).toHaveURL(/#anim\/[a-f0-9]+$/);
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const pause = document.querySelector<HTMLButtonElement>("button[aria-label=Pause]");
+      if (pause) {
+        observer.disconnect();
+        pause.click();
+      }
+    });
+    document.addEventListener("DOMContentLoaded", () => observer.observe(document.body, {childList: true, subtree: true}));
+  });
   await page.reload();
+  await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
+  await expect(page.getByRole("slider", {name: "Time"})).toHaveAttribute("aria-valuenow", "0");
   await expectCenter(page, RED);
   expect(errors).toEqual([]);
 });

@@ -22,11 +22,28 @@ test("an animation plays as the page opens, and one opened from the app plays fr
   await page.getByRole("button", {name: "Pause"}).click();
   await fileMenu(page, "Open");
   const loaded = page.waitForEvent("load");
+  const opened = Date.now();
   await page.getByRole("dialog", {name: "Open"}).locator(".exampleCard").first().click();
   await loaded;
   await expect(page.locator("#titleInput")).not.toHaveValue("Untitled animation");
   await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
-  await expect.poll(() => playheadTime(page), FRAME_WAIT).toBeGreaterThan(0.5);
+  // It can't have played for longer than it's been open, so it started from the beginning, and it carries on.
+  const first = await playheadTime(page);
+  expect(first).toBeLessThanOrEqual((Date.now() - opened) / 1000);
+  await expect.poll(() => playheadTime(page), FRAME_WAIT).toBeGreaterThan(first);
+  expect(errors).toEqual([]);
+});
+
+test("on a first visit, the animation waits at the start behind the welcome, and plays once it's closed", async ({page, context}) => {
+  const errors = await offline(context);
+  await skipTour(context);
+  await page.goto("./");
+  await expect(page.getByRole("button", {name: "Continue"})).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await playheadTime(page)).toBe(0);
+  await page.getByRole("button", {name: "Continue"}).click();
+  await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
+  await expect.poll(() => playheadTime(page), FRAME_WAIT).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
@@ -112,7 +129,11 @@ test("dragging the divider sets how wide the canvas's side is, which stays after
   await expect.poll(width).toBeLessThan(start);
   expect(await width()).toBeGreaterThan(start / 3);
   await divider.focus();
+  const narrowest = await width();
   await page.keyboard.press("ArrowLeft");
+  // The new width eases in, slowly when frames are slow, so read it once it's there.
+  await expect.poll(width).toBeGreaterThan(narrowest);
+  await page.locator(".workspace").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)).then(() => null));
   const widened = await width();
   await page.reload();
   await expect.poll(width).toBeCloseTo(widened, 0);

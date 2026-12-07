@@ -1,17 +1,21 @@
 // The guided tour: offered on a first visit, steps through the screen, and remembered afterwards.
 import { expect, test, type Page } from '@playwright/test';
 
-import { docsTab, offline, OPEN_EDITOR } from './helpers';
+import { docsTab, FRAME_WAIT, offline, OPEN_EDITOR } from './helpers';
 
 async function stepThrough(page: Page): Promise<string[]> {
   const titles: string[] = [];
   const popover = page.locator(".driver-popover");
   // The tour's code loads on first use, so wait for its first step.
   await expect(popover).toBeVisible();
+  const title = popover.locator(".driver-popover-title");
   while (await popover.isVisible()) {
-    titles.push(await popover.locator(".driver-popover-title").innerText());
+    titles.push(await title.innerText());
     await popover.locator(".driver-popover-next-btn").click();
-    await page.waitForTimeout(400);
+    // The popover hides while it moves to the next step, for longer when frames are slow, so wait for that
+    // step's title, or for the tour to end.
+    await expect.poll(async () => await page.locator("body.driver-active").count() === 0 ||
+      (await popover.isVisible() && await title.innerText() !== titles.at(-1)), FRAME_WAIT).toBe(true);
   }
   return titles;
 }

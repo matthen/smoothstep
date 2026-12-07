@@ -73,6 +73,7 @@ test("the timeline fits the animation to its width, and zooms in and back out", 
 test("the ruler seeks, and dragging the end changes the length", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
   const fitted = await scale(page);
@@ -121,6 +122,8 @@ test("scrubbing on the ruler while playing holds the playhead still, and playing
 test("transitions are dragged out, drawn with their curve, moved, resized and deleted", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  // A press on the playhead's line grabs it, so it waits at the start, out of the way of the presses below.
+  await pauseAtStart(page);
   await blankTimeline(page);
   const h4 = page.locator(".properties h4");
   await expect(page.locator(".properties .hint").first()).toHaveText("Click or drag in a row to add a transition.");
@@ -194,6 +197,7 @@ test("transitions are dragged out, drawn with their curve, moved, resized and de
 test("a transition clicked twice keeps its start while the pointer wanders over the ruler and out of the timeline", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
   const start = await at(page, 1, 1.05);

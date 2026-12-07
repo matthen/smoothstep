@@ -67,9 +67,16 @@ export default function App() {
   const {showCodeTab} = tabs;
   const exporter = useExport(appConsole, doc, closeDialog);
   const log = useConsoleLog(appConsole, exporter.exporting, consoleShown);
-  // Each animation opens with a page load and plays from the start, but the tutorial's steps ask you to press play.
-  const playback = usePlayback(doc.duration, doc.variables,
-    {autoplay: tutorialStart === null, loading, onLoop: log.looped, onRewind: log.rewound});
+  // Each animation opens with a page load and plays from the start, once the first visit's welcome is closed,
+  // but the tutorial's steps ask you to press play.
+  const [welcoming, setWelcoming] = useState(dialog === "splash");
+  if (welcoming && dialog !== "splash") {
+    setWelcoming(false);
+  }
+  const playback = usePlayback(doc.duration, doc.variables, {
+    autoplay: tutorialStart === null, waiting: loading || welcoming, failed: docState.status === "failed",
+    onLoop: log.looped, onRewind: log.rewound,
+  });
   const {clampTime, releaseHolds} = playback;
   const probe = useProbe(tabs.editorViews);
   const {clear: clearProbe} = probe;
