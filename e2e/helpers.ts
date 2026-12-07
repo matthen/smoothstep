@@ -51,6 +51,13 @@ export async function skipTour(context: BrowserContext) {
   });
 }
 
+// The animation plays as the page opens; this pauses it back at the start, for tests that step through it themselves.
+export async function pauseAtStart(page: Page) {
+  await page.getByRole("button", {name: "Pause"}).click();
+  await page.getByRole("button", {name: "Back to the start"}).click();
+  await expect(page.getByRole("slider", {name: "Time"})).toHaveAttribute("aria-valuenow", "0");
+}
+
 export function solidPNG(width: number, height: number, [r, g, b]: [number, number, number]): Buffer {
   const png = new PNG({width, height});
   for (let i = 0; i < png.data.length; i += 4) {

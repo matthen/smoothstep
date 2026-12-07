@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-import { editorCode, expectCenter, FRAME_WAIT, offline, OPEN_EDITOR, setCode } from './helpers';
+import { editorCode, expectCenter, FRAME_WAIT, offline, OPEN_EDITOR, pauseAtStart, setCode } from './helpers';
 
 // The step the simulation has reached, shown over the canvas.
 async function frameIndex(page: Page): Promise<number> {
@@ -53,8 +53,8 @@ const SIMULATION = `void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   fragColor = vec4(0.2, 0.0, 0.0, 1.0) + 0.0 * last;
 }`;
 
+// The animation plays as the page opens, so this waits for the simulation to get going.
 async function playUntilRunning(page: Page) {
-  await page.getByRole("button", {name: "Play"}).click();
   await expect.poll(() => frameIndex(page), FRAME_WAIT).toBeGreaterThan(30);
 }
 
@@ -164,6 +164,7 @@ test("a picker let go at the value it started from leaves the simulation running
 test("a picker dragged while paused shows each value at the same step, without moving the simulation on", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   // Each step adds 0.1 to the green, so a step taken shows.
   await build(page, `void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec4 last = texelFetch(iPrevFrame, ivec2(fragCoord), 0);

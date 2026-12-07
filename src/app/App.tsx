@@ -67,7 +67,9 @@ export default function App() {
   const {showCodeTab} = tabs;
   const exporter = useExport(appConsole, doc, closeDialog);
   const log = useConsoleLog(appConsole, exporter.exporting, consoleShown);
-  const playback = usePlayback(doc.duration, doc.variables, log.looped, log.rewound);
+  // Each animation opens with a page load and plays from the start, but the tutorial's steps ask you to press play.
+  const playback = usePlayback(doc.duration, doc.variables,
+    {autoplay: tutorialStart === null, loading, onLoop: log.looped, onRewind: log.rewound});
   const {clampTime, releaseHolds} = playback;
   const probe = useProbe(tabs.editorViews);
   const {clear: clearProbe} = probe;

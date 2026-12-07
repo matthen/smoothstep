@@ -10,7 +10,8 @@ panel. The hook owns a `Playhead` from `playhead.ts`, which holds the time and t
 React. Playing moves the playhead on every animation frame without re-rendering the app. The canvas reads it as it draws,
 and components that show the time subscribe through `usePlayheadSelect`. Whether the animation is playing is a
 `PlaybackMode` from `playbackMode.ts`. A scrub is a mode of its own, which remembers whether to play again once the
-pointer lets go.
+pointer lets go. Every animation opens with a page load and starts playing once it has loaded, except in the tutorial,
+whose steps ask you to press play.
 
 `Timeline.tsx` puts the rows together with its hooks. `useTimelinePointer` turns pointer events into gestures. The
 rules for them are pure functions in `gestures.ts`, which take the gesture so far and return the next one.

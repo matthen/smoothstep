@@ -2,7 +2,7 @@
 // which go to their line when clicked.
 import { expect, test, type Page } from '@playwright/test';
 
-import { addTab, offline, OPEN_EDITOR, setCode, skipTour } from './helpers';
+import { addTab, offline, OPEN_EDITOR, pauseAtStart, setCode, skipTour } from './helpers';
 
 const LOGGING = [
   "console.log(\"loaded\", [1, 2], {a: \"b\"});",
@@ -44,6 +44,7 @@ test("console.log in the Canvas2D code prints in the Console, with a repeated li
   const errors = await offline(context);
   await page.goto("./");
   await page.getByRole("button", {name: "Continue"}).click();
+  await pauseAtStart(page);
   await consoleTab(page).click();
   await expect(page.getByText("console.log in the Canvas2D.js tab prints here")).toBeVisible();
 

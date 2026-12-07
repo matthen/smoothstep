@@ -1,7 +1,7 @@
 // The phone layout: the canvas on top, and a switch between the code, timeline and textures.
 import { devices, expect, test } from '@playwright/test';
 
-import { blankTimeline, docsPanel, docsTab, offline, OPEN_EDITOR, skipTour, transitionTimes } from './helpers';
+import { blankTimeline, docsPanel, docsTab, offline, OPEN_EDITOR, pauseAtStart, skipTour, transitionTimes } from './helpers';
 
 test.use(devices['Pixel 7']);
 
@@ -65,6 +65,8 @@ test("on a phone, the panes switch and a transition can be added with two taps",
   await expect(page.locator("#canvas")).toBeVisible();
   await expect(page.locator(".cm-content")).toBeVisible();
   await expect(page.getByRole("tab", {name: "Timeline"})).toBeHidden();
+  // A tap on the playhead's line grabs it, so it waits at the start, out of the way of the taps below.
+  await pauseAtStart(page);
 
   const panes = page.locator(".mobileTabs");
   await panes.getByText("Timeline", {exact: true}).tap();
@@ -192,7 +194,7 @@ test.describe("on the narrowest phone", () => {
   test("the play bar's buttons fit on one row, and full screen puts them beside the scrub bar", async ({page, context}) => {
     await skipTour(context);
     await page.goto("./#new");
-    const play = page.getByRole("button", {name: "Play"});
+    const play = page.getByRole("button", {name: "Pause"});
     const full = page.getByRole("button", {name: "Full screen"});
     await expect(full).toBeVisible();
     expect((await full.boundingBox())!.y).toBeCloseTo((await play.boundingBox())!.y, 0);

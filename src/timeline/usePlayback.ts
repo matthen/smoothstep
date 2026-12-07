@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { variableValues, type Variable } from '../lib/document';
 import { Playhead } from './playhead';
-import { endScrub, PAUSED, showsPlaying, startScrub, withPlaying, type PlaybackMode } from './playbackMode';
+import { endScrub, PAUSED, PLAYING, showsPlaying, startScrub, withPlaying, type PlaybackMode } from './playbackMode';
 
 // `values`, keeping its last answer: each row's value and slider asks for the same time's values every frame.
 function lastAnswer(values: (time: number) => number[]): (time: number) => number[] {
@@ -16,13 +16,22 @@ function lastAnswer(values: (time: number) => number[]): (time: number) => numbe
   };
 }
 
-// `onLoop` hears when playing wraps back to the start, and `onRewind` when the playhead is put there.
-export function usePlayback(duration: number, variables: Variable[], onLoop: () => void, onRewind: () => void) {
+interface Options {
+  // Whether the animation plays as the page opens.
+  autoplay: boolean;
+  // The animation is still opening, so the playhead waits at the start.
+  loading: boolean;
+  // Hear when playing wraps back to the start, and when the playhead is put there.
+  onLoop: () => void;
+  onRewind: () => void;
+}
+
+export function usePlayback(duration: number, variables: Variable[], {autoplay, loading, onLoop, onRewind}: Options) {
   const [playhead] = useState(() => new Playhead());
   const restartFrames = useCallback(() => playhead.restartSteps(), [playhead]);
-  const [mode, setMode] = useState<PlaybackMode>(PAUSED);
+  const [mode, setMode] = useState<PlaybackMode>(autoplay ? PLAYING : PAUSED);
   const isPlaying = showsPlaying(mode);
-  const advancing = mode.kind === "playing";
+  const advancing = mode.kind === "playing" && !loading;
   const setIsPlaying = useCallback((next: boolean | ((playing: boolean) => boolean)) =>
     setMode(m => withPlaying(m, typeof next === "function" ? next(showsPlaying(m)) : next)), []);
   const onScrubStart = useCallback(() => setMode(startScrub), []);
