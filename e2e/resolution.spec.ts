@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 
-import { addTab, MAGENTA, near, offline, OPEN_EDITOR, PIXEL_WAIT, setCode, skipTour } from './helpers';
+import { addTab, MAGENTA, near, offline, OPEN_EDITOR, pauseAtStart, PIXEL_WAIT, setCode, skipTour } from './helpers';
 
 test.use({deviceScaleFactor: 2});
 
@@ -106,6 +106,7 @@ test("a slow preview drops to 1× without losing the simulation, and the next bu
   await page.setViewportSize({width: 800, height: 600});
   await page.goto("./");
   await page.getByRole("button", {name: "Continue"}).click();
+  await pauseAtStart(page);
   await addTab(page, "Add a buffer");
   await setCode(page, MARKS_START);
   await page.getByRole("tab", {name: "Image.glsl", exact: true}).click();

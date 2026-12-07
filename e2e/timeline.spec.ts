@@ -1,7 +1,7 @@
 // The timeline on a desktop: fitting the animation to the panel, zooming, editing transitions, and naming rows.
 import { expect, test, type Page } from '@playwright/test';
 
-import { blankTimeline, editorCode, offline, OPEN_EDITOR, setCode, transitionTimes } from './helpers';
+import { blankTimeline, editorCode, offline, OPEN_EDITOR, pauseAtStart, setCode, transitionTimes } from './helpers';
 
 const scale = async (page: Page) => Number(await page.locator(".timeArea").getAttribute("data-px-per-second"));
 
@@ -73,6 +73,7 @@ test("the timeline fits the animation to its width, and zooms in and back out", 
 test("the ruler seeks, and dragging the end changes the length", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
   const fitted = await scale(page);
@@ -101,6 +102,7 @@ test("the ruler seeks, and dragging the end changes the length", async ({page, c
 test("scrubbing on the ruler while playing holds the playhead still, and playing goes on after release", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
   const fitted = await scale(page);
@@ -120,6 +122,8 @@ test("scrubbing on the ruler while playing holds the playhead still, and playing
 test("transitions are dragged out, drawn with their curve, moved, resized and deleted", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  // A press on the playhead's line grabs it, so it waits at the start, out of the way of the presses below.
+  await pauseAtStart(page);
   await blankTimeline(page);
   const h4 = page.locator(".properties h4");
   await expect(page.locator(".properties .hint").first()).toHaveText("Click or drag in a row to add a transition.");
@@ -193,6 +197,7 @@ test("transitions are dragged out, drawn with their curve, moved, resized and de
 test("a transition clicked twice keeps its start while the pointer wanders over the ruler and out of the timeline", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   await blankTimeline(page);
   const ruler = (await page.locator(".header").boundingBox())!;
   const start = await at(page, 1, 1.05);
@@ -323,6 +328,7 @@ test("a row's label names its iFloat in the code with a #define, renames it, and
 test("the name box keeps typed keys from the timeline and playback, still saves with Mod+S, and leaving it renames nothing", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
+  await pauseAtStart(page);
   const code = await editorCode(page);
   await page.locator(".timeArea .variableRow").first().locator(".transition").click();
   await expect(page.locator("#startTimeInput")).toBeVisible();

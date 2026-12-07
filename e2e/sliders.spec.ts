@@ -2,7 +2,7 @@
 // animated one until the animation plays. And the timeline's rows, which grow as they're needed.
 import { expect, test } from '@playwright/test';
 
-import { blankTimeline, expectCenter, offline, setCode, skipTour } from './helpers';
+import { blankTimeline, expectCenter, offline, pauseAtStart, setCode, skipTour } from './helpers';
 
 const GREY = "#define brightness iFloat0\n#define unused iFloat5\n" +
   "void mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  fragColor = vec4(vec3(brightness), 1.);\n}";
@@ -47,6 +47,7 @@ test("an animated slider holds its value until the animation plays", async ({pag
   const errors = await offline(context);
   await page.goto("./#example/f9ad362373e4");
   await expect(page.locator("#titleInput")).toHaveValue("3D ray marching");
+  await pauseAtStart(page);
   await page.getByRole("tab", {name: "Sliders"}).click();
   const value = page.getByLabel("sphereY value");
   await expect(value).toHaveValue("0.450");

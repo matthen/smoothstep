@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
 import {
-  addTab, canvasCenter, dismissAlert, docsPanel, editorCode, expectCenter, MAGENTA, near, offline, OPEN_EDITOR, setCode,
-  skipTour,
+  addTab, canvasCenter, dismissAlert, docsPanel, editorCode, expectCenter, MAGENTA, near, offline, OPEN_EDITOR,
+  pauseAtStart, setCode, skipTour,
 } from './helpers';
 
 test.use({serviceWorkers: "allow"});
@@ -95,6 +95,8 @@ test("textures and examples work offline once used, and others fail as they woul
   // Opened again now the worker controls the page, which keeps the example and its texture.
   await page.reload();
   await expect(page.locator("#titleInput")).toHaveValue("Using textures");
+  // The photo's tabby stripes pass over the centre as it plays, so both looks are at the start.
+  await pauseAtStart(page);
   const online = await canvasCenter(page);
   expect(near(online, [0, 0, 0], 20)).toBe(false);
 
@@ -109,6 +111,7 @@ test("textures and examples work offline once used, and others fail as they woul
   await page.reload();
   await expect(page.locator("#titleInput")).toHaveValue("Using textures");
   expect(await part()).toEqual({status: 206, length: 100});
+  await pauseAtStart(page);
   await expectCenter(page, online, {tolerance: 30});
 
   // A texture never used: the slot stays black, as with no network and no worker.

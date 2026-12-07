@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import * as net from 'node:net';
 import { PNG } from 'pngjs';
 
-import { addTab, expectCenter, FRAME_WAIT, MAGENTA, near, offline, OPEN_EDITOR, PIXEL_WAIT, setCode, skipTour } from './helpers';
+import { addTab, expectCenter, FRAME_WAIT, MAGENTA, near, offline, OPEN_EDITOR, pauseAtStart, PIXEL_WAIT, setCode, skipTour } from './helpers';
 
 const BLUE: [number, number, number] = [0, 0, 255];
 
@@ -49,6 +49,7 @@ async function expectTopMagenta(page: Page, selector?: string) {
 async function start(page: Page) {
   await page.goto("./");
   await page.getByRole("button", {name: "Continue"}).click();
+  await pauseAtStart(page);
   await setCode(page, BLUE_IMAGE);
   await addTab(page, "Add the Canvas2D layer");
   await expect(tabs(page)).toHaveText(["Canvas2D.js", "Image.glsl"]);
@@ -438,7 +439,6 @@ test("the Canvas2D layer examples open and run without errors", async ({page, co
     await page.goto("about:blank");
     await page.goto("./#example/" + id);
     await expect(tabs(page).filter({hasText: /^Canvas2D/})).toHaveCount(1);
-    await page.getByRole("button", {name: "Play"}).click();
     await page.waitForTimeout(1500);
     await expect(page.locator(".ss-line-error")).toHaveCount(0);
     await expect(page.getByRole("tab", {name: /^Canvas2D/})).not.toHaveAttribute("data-error");

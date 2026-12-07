@@ -17,7 +17,7 @@ test("a custom aspect ratio shapes the canvas and is saved", async ({page, conte
   await page.getByLabel("Aspect ratio").selectOption({label: "Custom…"});
   await page.getByLabel("Ratio width").fill("21");
   await page.getByLabel("Ratio height").fill("9");
-  await page.getByRole("button", {name: "Use"}).click();
+  await page.getByRole("button", {name: "Use", exact: true}).click();
   await expect.poll(ratio).toBeCloseTo(21 / 9, 1);
   await expect(page.getByLabel("Aspect ratio")).toHaveValue("21_9");
 

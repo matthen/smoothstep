@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
 import { formatDuration } from '../src/lib/media';
-import { addTab, canvasCenter, dismissAlert, expectCenter, near, offline, PIXEL_WAIT, setCode, skipTour } from './helpers';
+import { addTab, canvasCenter, dismissAlert, expectCenter, near, offline, pauseAtStart, PIXEL_WAIT, setCode, skipTour } from './helpers';
 
 // 2 seconds of 64×48 video at 10fps: red, then green, blue and white, half a second each.
 const COLOURS = fileURLToPath(new URL("fixtures/colours.webm", import.meta.url));
@@ -51,6 +51,7 @@ test.beforeEach(async ({context}) => {
 async function start(page: Page, code: string, duration = DURATION) {
   await page.goto("./");
   await page.getByRole("button", {name: "Continue"}).click();
+  await pauseAtStart(page);
   await setCode(page, code);
   await page.keyboard.press("Shift+Enter");
   await page.locator(".durationInput").fill(String(duration));
@@ -204,10 +205,23 @@ test("the Canvas2D layer draws a video texture's frame at each step's time", asy
   await expectCenter(page, RED);
   expectFrames(await renderFrames(page));
 
-  // Opened paused, the layer waits for the video to load rather than drawing without it.
+  // Opened again and paused before it can play, the layer waits for the video to load rather than drawing
+  // the first frame without it, which nothing would draw again.
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page).toHaveURL(/#anim\/[a-f0-9]+$/);
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const pause = document.querySelector<HTMLButtonElement>("button[aria-label=Pause]");
+      if (pause) {
+        observer.disconnect();
+        pause.click();
+      }
+    });
+    document.addEventListener("DOMContentLoaded", () => observer.observe(document.body, {childList: true, subtree: true}));
+  });
   await page.reload();
+  await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
+  await expect(page.getByRole("slider", {name: "Time"})).toHaveAttribute("aria-valuenow", "0");
   await expectCenter(page, RED);
   expect(errors).toEqual([]);
 });

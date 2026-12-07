@@ -6,6 +6,7 @@ export type PlaybackMode =
   | {kind: "scrubbing"; resume: boolean};
 
 export const PAUSED: PlaybackMode = {kind: "paused"};
+export const PLAYING: PlaybackMode = {kind: "playing"};
 
 // What the play button shows: playing, or going back to playing once a scrub ends.
 export function showsPlaying(mode: PlaybackMode): boolean {
@@ -16,7 +17,7 @@ export function withPlaying(mode: PlaybackMode, playing: boolean): PlaybackMode 
   if (mode.kind === "scrubbing") {
     return mode.resume === playing ? mode : {kind: "scrubbing", resume: playing};
   }
-  return playing ? {kind: "playing"} : PAUSED;
+  return playing ? PLAYING : PAUSED;
 }
 
 export function startScrub(mode: PlaybackMode): PlaybackMode {
@@ -27,5 +28,5 @@ export function endScrub(mode: PlaybackMode): PlaybackMode {
   if (mode.kind !== "scrubbing") {
     return mode;
   }
-  return mode.resume ? {kind: "playing"} : PAUSED;
+  return mode.resume ? PLAYING : PAUSED;
 }
