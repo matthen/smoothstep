@@ -5,25 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found · smoothstep</title>
   <script>
-    // Old addresses: the app used to live at /app/, and /anim/<id> links belong to the classic site.
+    // The app used to live at /app/. /anim/<id> links belong to the old hosted site, which has closed.
     (function () {
       var path = location.pathname;
-      if (/^\/anim\//.test(path)) {
-        location.replace("https://classic.smoothstep.io" + path + location.search + location.hash);
-      } else if (/^\/app(\/|$)/.test(path)) {
+      if (/^\/app(\/|$)/.test(path)) {
         location.replace(path.replace(/^\/app\/?/, "/") + location.search + location.hash);
+      } else if (/^\/anim\//.test(path)) {
+        document.documentElement.className = "oldAnimation";
       }
     })();
   </script>
   <style>
     :root { color-scheme: light dark; }
     body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; }
-    main { padding: 16px; text-align: center; }
+    main { padding: 16px; max-width: 36em; text-align: center; line-height: 1.5; }
+    .closed, .oldAnimation .notFound { display: none; }
+    .oldAnimation .closed { display: block; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Page not found</h1>
+    <div class="notFound">
+      <h1>Page not found</h1>
+    </div>
+    <div class="closed">
+      <h1>This animation was on the old smoothstep.io</h1>
+      <p>
+        The old site, with its sign-in and saved animations, closed on 19 December 2026. If you made this
+        animation and would like a copy, email Matt at <a href="mailto:matt@smoothstep.io">matt@smoothstep.io</a>
+        with this page's address.
+      </p>
+    </div>
     <p><a href="/">Open smoothstep</a></p>
   </main>
 </body>
