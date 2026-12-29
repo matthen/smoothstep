@@ -82,7 +82,9 @@ export function startPlayer(container: HTMLElement, {doc, textureURLs, link, lay
   // Seconds played since the simulation restarted, and the steps drawn.
   let stepClock = 0;
   let steps = RESTART;
-  let playing = true;
+  // Waits for a click when the system asks for less motion, as the app waits for Play.
+  let playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  paused.hidden = playing;
   let visible = true;
   let last: number | null = null;
 
@@ -181,8 +183,8 @@ export function startPlayer(container: HTMLElement, {doc, textureURLs, link, lay
       last = null;
       frames.idle();
       renderer.followVideos(time, false);
-      if (videoFrame && !layer?.steps.waitingForVideos) {
-        // Drawn again at the same step, which gives the layer the videos' exact frames.
+      if ((videoFrame || steps.rendered < 0) && !layer?.steps.waitingForVideos) {
+        // Drawn again at the same step, which gives the layer the videos' exact frames, or first drawn while paused.
         steps = renderSteps(layer?.steps ?? renderer, steps, stepClock, time, (t, frameIndex) => ({
           time: t, duration: doc.duration, frameIndex, variableValues: variableValues(doc.variables, t),
         }), 4);

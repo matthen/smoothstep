@@ -41,6 +41,9 @@ export async function offline(context: BrowserContext, {tips = false, docs = fal
   return errors;
 }
 
+// The config asks for less motion, so animations wait for Play; this lets a page play as it opens, as most users see it.
+export const withMotion = (page: Page) => page.emulateMedia({reducedMotion: "no-preference"});
+
 // Marks the tour as taken, so its offer doesn't cover the page.
 export async function skipTour(context: BrowserContext) {
   // about:blank has no storage, so skip it there.

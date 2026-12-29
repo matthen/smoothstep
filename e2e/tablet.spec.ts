@@ -51,6 +51,7 @@ test("with the keyboard up, the code or the bottom panel fills the space above i
 
   // Typing a transition's time: the panel takes the room, and the code and canvas make way. iOS also
   // scrolls the page to show the field, so the app follows the part in sight.
+  await page.goto("about:blank");
   await page.goto("./#example/f9ad362373e4");
   const canvas = await box(page, "#canvas");
   await page.locator(".timeArea .transition").first().click();

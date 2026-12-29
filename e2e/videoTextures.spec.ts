@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
 import { formatDuration } from '../src/lib/media';
-import { addTab, canvasCenter, dismissAlert, expectCenter, near, offline, PIXEL_WAIT, setCode, skipTour } from './helpers';
+import { addTab, canvasCenter, dismissAlert, expectCenter, near, offline, PIXEL_WAIT, setCode, skipTour, withMotion } from './helpers';
 
 // 2 seconds of 64×48 video at 10fps: red, then green, blue and white, half a second each.
 const COLOURS = fileURLToPath(new URL("fixtures/colours.webm", import.meta.url));
@@ -243,6 +243,7 @@ test("a player file plays a video texture, in the shaders and the Canvas2D layer
   await page.keyboard.press("Escape");
 
   const player = await context.newPage();
+  await withMotion(player);
   await player.goto("file://" + path);
   await expect(player.locator("canvas")).toBeVisible();
   await player.waitForTimeout(1000);

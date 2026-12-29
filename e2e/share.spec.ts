@@ -179,6 +179,10 @@ test("the embedded player plays a shared animation", async ({page, context}) => 
   await expectCenter(page, MAGENTA, {selector: "canvas"});
   await expect(page.getByRole("link", {name: "Open in smoothstep.io"})).toHaveAttribute(
     "href", /\/sub\/#url\/https:\/\/example\.com\//);
+  // The config asks for less motion, so it opens paused, drawn at the start, until clicked.
+  await expect(page.getByText("Paused")).toBeVisible();
+  await page.locator("canvas").click();
+  await expect(page.getByText("Paused")).toBeHidden();
   await page.locator("canvas").click();
   await expect(page.getByText("Paused")).toBeVisible();
 

@@ -14,6 +14,7 @@ test("a link in a comment opens a menu item, a tab or a web address", async ({pa
   await page.locator(".cm-link", {hasText: "Help → Tutorial"}).click();
   await expect(page).toHaveURL(/#tutorial$/);
 
+  await page.goto("about:blank");
   await page.goto("./#new");
   await setCode(page, "// [Help → Keyboard shortcuts], the [Textures] tab and https://example.com/\n" +
     "void mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  float a[2] = float[2](0., 1.); // Help → Welcome\n" +

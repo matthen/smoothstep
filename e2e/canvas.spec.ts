@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import * as net from 'node:net';
 import { PNG } from 'pngjs';
 
-import { addTab, expectCenter, FRAME_WAIT, MAGENTA, near, offline, OPEN_EDITOR, PIXEL_WAIT, setCode, skipTour } from './helpers';
+import { addTab, expectCenter, FRAME_WAIT, MAGENTA, near, offline, OPEN_EDITOR, PIXEL_WAIT, setCode, skipTour, withMotion } from './helpers';
 
 const BLUE: [number, number, number] = [0, 0, 255];
 
@@ -403,9 +403,10 @@ test("the embedded player keeps looping when a draw never finishes", async ({pag
       drawArrays.apply(this, args);
     };
   });
+  await withMotion(player);
   await player.goto(link.replace("/sub/#", "/sub/embed.html#"));
   await expect(player.locator("canvas")).toBeVisible();
-  const draws = () => player.evaluate(() => (window as unknown as {draws: number}).draws);
+  const draws =() => player.evaluate(() => (window as unknown as {draws: number}).draws);
   // Stuck on step 11 within the first second, it starts again each time it loops.
   await player.waitForTimeout(1500);
   const before = await draws();
@@ -434,11 +435,13 @@ test("Canvas2D code that never finishes starting says so, and building fixed cod
 
 test("the Canvas2D layer examples open and run without errors", async ({page, context}) => {
   const errors = await offline(context);
+  // Played as they open, as most users see them.
+  await withMotion(page);
   for (const id of ["9087790c091c", "7852e2820a47", "96abdd1ee3d3", "65ca463c0318"]) {
     await page.goto("about:blank");
     await page.goto("./#example/" + id);
     await expect(tabs(page).filter({hasText: /^Canvas2D/})).toHaveCount(1);
-    await page.getByRole("button", {name: "Play"}).click();
+    await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(page.locator(".ss-line-error")).toHaveCount(0);
     await expect(page.getByRole("tab", {name: /^Canvas2D/})).not.toHaveAttribute("data-error");
