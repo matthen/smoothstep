@@ -1,7 +1,7 @@
 # smoothstep.io file formats
 
 smoothstep.io saves one animation as a JSON file, or all of them as a zip, and opens both
-(`src/archive.js`). The old hosted smoothstep.io's "Download my data" made the same zip, so
+(`src/lib/archive.ts`). The old hosted smoothstep.io's "Download my data" made the same zip, so
 those downloads open here too.
 
 ## The document JSON

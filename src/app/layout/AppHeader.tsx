@@ -3,7 +3,7 @@ import { ActionIcon, Badge, Button, Checkbox, Group, Kbd, Menu, Text, TextInput,
 import { useRef } from 'react';
 import {
   TbBook, TbBraces, TbBrandGithub, TbChevronDown, TbCode, TbCopy, TbDeviceDesktopDown, TbDeviceFloppy, TbDownload,
-  TbExternalLink, TbFile, TbFileImport, TbFolderOpen, TbHelp, TbHistory, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
+  TbExternalLink, TbFile, TbFileImport, TbFolderOpen, TbHelp, TbHome, TbKeyboard, TbRoute, TbSchool, TbShare, TbVideo,
 } from 'react-icons/tb';
 
 import { asset, REPO_URL, TUTORIAL_HREF } from '../../lib/config';
@@ -154,13 +154,6 @@ export default function AppHeader(props: Props) {
             <Menu.Divider />
             <Menu.Item component="a" href={REPO_URL} target="_blank" rel="noreferrer" leftSection={<TbBrandGithub />}>
               Source code
-            </Menu.Item>
-            <Menu.Item
-              component="a" href="https://classic.smoothstep.io/" target="_blank" rel="noreferrer"
-              leftSection={<TbHistory />}
-            >
-              Classic smoothstep.io
-              <Text size="xs" c="dimmed">Download your data until 19 December</Text>
             </Menu.Item>
             {canInstall &&
               <Menu.Item leftSection={<TbDeviceDesktopDown />} onClick={() => void install()}>
