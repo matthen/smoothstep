@@ -21,8 +21,9 @@ the result as video. For text, shapes and physics, a Canvas2D layer adds JavaScr
 
 I started smoothstep.io in 2021 as a closed-source hosted site, with accounts that kept your
 animations on a server and let you share them with links. In November 2026 I rewrote it to run entirely in the browser, with no
-server or accounts, and released it here as open source under the MIT licence. If you saved your
-animations from the old site with "Download my data", add that zip with File → Import.
+server or accounts, and released it here as open source under the MIT licence. The old site closed
+on 19 December 2026. If you saved your animations from it with "Download my data", add that zip with
+File → Import.
 
 You can use it at **[smoothstep.io](https://smoothstep.io)**, or run your own copy. To learn, start
 the [tutorial](https://smoothstep.io/#tutorial): it runs in the app, beside the editor, and each step
