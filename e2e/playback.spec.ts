@@ -1,7 +1,7 @@
 // Playing as the page opens, iFrame starting again from 0 on a build, full screen, and the divider that sets how wide the canvas's side is.
 import { expect, test, type Page } from '@playwright/test';
 
-import { fileMenu, FRAME_WAIT, offline, skipTour } from './helpers';
+import { fileMenu, FRAME_WAIT, offline, skipTour, withMotion } from './helpers';
 
 // The frame counter (iFrame) shown in the canvas overlay.
 async function frameIndex(page: Page): Promise<number> {
@@ -13,9 +13,11 @@ async function playheadTime(page: Page): Promise<number> {
   return Number(await page.getByRole("slider", {name: "Time"}).getAttribute("aria-valuenow"));
 }
 
+
 test("an animation plays as the page opens, and one opened from the app plays from the start", async ({page, context}) => {
   const errors = await offline(context);
   await skipTour(context);
+  await withMotion(page);
   await page.goto("./#new");
   await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
   await expect.poll(() => playheadTime(page), FRAME_WAIT).toBeGreaterThan(0.5);
@@ -37,6 +39,7 @@ test("an animation plays as the page opens, and one opened from the app plays fr
 test("on a first visit, the animation waits at the start behind the welcome, and plays once it's closed", async ({page, context}) => {
   const errors = await offline(context);
   await skipTour(context);
+  await withMotion(page);
   await page.goto("./");
   await expect(page.getByRole("button", {name: "Continue"})).toBeVisible();
   await page.waitForTimeout(500);
@@ -50,16 +53,31 @@ test("on a first visit, the animation waits at the start behind the welcome, and
 test("the tutorial opens paused, so its steps wait for you to press play", async ({page, context}) => {
   await offline(context);
   await skipTour(context);
+  await withMotion(page);
   await page.goto("./#tutorial");
   await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
   await page.waitForTimeout(500);
   expect(await playheadTime(page)).toBe(0);
 });
 
+test("when the system asks for less motion, an animation waits for Play", async ({page, context}) => {
+  const errors = await offline(context);
+  await skipTour(context);
+  await page.emulateMedia({reducedMotion: "reduce"});
+  await page.goto("./#new");
+  await expect(page.getByRole("button", {name: "Play"})).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await playheadTime(page)).toBe(0);
+  await page.getByRole("button", {name: "Play"}).click();
+  await expect.poll(() => playheadTime(page), FRAME_WAIT).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
 test("rebuilding restarts iFrame, so animations that set up on the first frames work", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#example/26d46785c1f6");
   await expect(page.locator("#titleInput")).not.toHaveValue("Untitled animation");
+  await page.getByRole("button", {name: "Play"}).click();
   await expect.poll(() => frameIndex(page), FRAME_WAIT).toBeGreaterThan(60);
   await page.locator(".cm-content").click();
   const before = await frameIndex(page);
@@ -80,7 +98,7 @@ test("full screen fills the window with the canvas and the play bar, until Esc",
   await expect.poll(async () => (await canvas.boundingBox())!.width).toBeGreaterThan(small.width * 1.3);
   const pane = (await page.locator(".previewPane").boundingBox())!;
   expect([pane.x, pane.y, pane.width, pane.height]).toEqual([0, 0, page.viewportSize()!.width, page.viewportSize()!.height]);
-  await expect(page.getByRole("button", {name: "Pause"})).toBeInViewport();
+  await expect(page.getByRole("button", {name: "Play"})).toBeInViewport();
   await expect(page.getByLabel("Aspect ratio")).toBeHidden();
   // The scrubber's handle sits below the canvas, not over its edge.
   const big = (await canvas.boundingBox())!;

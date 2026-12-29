@@ -1,7 +1,7 @@
 // A tablet in landscape: the desktop layout, with an on-screen keyboard covering the bottom of the page.
 import { expect, test, type Page } from '@playwright/test';
 
-import { blankTimeline, offline, OPEN_EDITOR, pauseAtStart } from './helpers';
+import { blankTimeline, offline, OPEN_EDITOR } from './helpers';
 
 const VISIBLE_HEIGHT = 420;
 
@@ -51,6 +51,7 @@ test("with the keyboard up, the code or the bottom panel fills the space above i
 
   // Typing a transition's time: the panel takes the room, and the code and canvas make way. iOS also
   // scrolls the page to show the field, so the app follows the part in sight.
+  await page.goto("about:blank");
   await page.goto("./#example/f9ad362373e4");
   const canvas = await box(page, "#canvas");
   await page.locator(".timeArea .transition").first().click();
@@ -93,10 +94,8 @@ test("in browsers that shrink the page for the keyboard, the code keeps its room
 test("a tap shows a transition's open start and asks for its end, and hold and drag adds one", async ({page, context}) => {
   const errors = await offline(context);
   await page.goto("./#new");
-  // A touch on the playhead's line grabs it, so it waits at the start, out of the way of the touches below.
-  await pauseAtStart(page);
   await blankTimeline(page);
-  const row =(await page.locator(".timeArea .variableRow").first().boundingBox())!;
+  const row = (await page.locator(".timeArea .variableRow").first().boundingBox())!;
   const y = row.y + row.height / 2;
   const at = (fraction: number) => row.x + row.width * fraction;
 

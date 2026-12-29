@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
 import {
-  addTab, canvasCenter, dismissAlert, docsPanel, editorCode, expectCenter, MAGENTA, near, offline, OPEN_EDITOR,
-  pauseAtStart, setCode, skipTour,
+  addTab, canvasCenter, dismissAlert, docsPanel, editorCode, expectCenter, FRAME_WAIT, MAGENTA, near, offline, OPEN_EDITOR,
+  setCode, skipTour,
 } from './helpers';
 
 test.use({serviceWorkers: "allow"});
@@ -95,8 +95,6 @@ test("textures and examples work offline once used, and others fail as they woul
   // Opened again now the worker controls the page, which keeps the example and its texture.
   await page.reload();
   await expect(page.locator("#titleInput")).toHaveValue("Using textures");
-  // The photo's tabby stripes pass over the centre as it plays, so both looks are at the start.
-  await pauseAtStart(page);
   const online = await canvasCenter(page);
   expect(near(online, [0, 0, 0], 20)).toBe(false);
 
@@ -111,7 +109,6 @@ test("textures and examples work offline once used, and others fail as they woul
   await page.reload();
   await expect(page.locator("#titleInput")).toHaveValue("Using textures");
   expect(await part()).toEqual({status: 206, length: 100});
-  await pauseAtStart(page);
   await expectCenter(page, online, {tolerance: 30});
 
   // A texture never used: the slot stays black, as with no network and no worker.
@@ -314,8 +311,8 @@ test("reloading with a new version waiting switches to it without asking", async
     const v2 = site.publish();
     expect(await installUpdate(page)).toBe("installed");
     await page.reload();
-    // The fresh page takes the waiting version and reloads once more into it.
-    await expect.poll(() => loads).toBe(3);
+    // The fresh page takes the waiting version and reloads once more into it: two page loads, slow on a busy machine.
+    await expect.poll(() => loads, FRAME_WAIT).toBe(3);
     await expect(page.locator(OPEN_EDITOR)).toBeVisible();
     expect(await activeVersion(page)).toBe(v2);
     await expect(page.locator(".mantine-Notification-root").filter({hasText: "A new version"})).toHaveCount(0);

@@ -41,6 +41,9 @@ export async function offline(context: BrowserContext, {tips = false, docs = fal
   return errors;
 }
 
+// The config asks for less motion, so animations wait for Play; this lets a page play as it opens, as most users see it.
+export const withMotion = (page: Page) => page.emulateMedia({reducedMotion: "no-preference"});
+
 // Marks the tour as taken, so its offer doesn't cover the page.
 export async function skipTour(context: BrowserContext) {
   // about:blank has no storage, so skip it there.
@@ -49,13 +52,6 @@ export async function skipTour(context: BrowserContext) {
       window.localStorage.setItem("smoothstep.tour", "taken");
     }
   });
-}
-
-// The animation plays as the page opens; this pauses it back at the start, for tests that step through it themselves.
-export async function pauseAtStart(page: Page) {
-  await page.getByRole("button", {name: "Pause"}).click();
-  await page.getByRole("button", {name: "Back to the start"}).click();
-  await expect(page.getByRole("slider", {name: "Time"})).toHaveAttribute("aria-valuenow", "0");
 }
 
 export function solidPNG(width: number, height: number, [r, g, b]: [number, number, number]): Buffer {

@@ -179,6 +179,10 @@ test("the embedded player plays a shared animation", async ({page, context}) => 
   await expectCenter(page, MAGENTA, {selector: "canvas"});
   await expect(page.getByRole("link", {name: "Open in smoothstep.io"})).toHaveAttribute(
     "href", /\/sub\/#url\/https:\/\/example\.com\//);
+  // The config asks for less motion, so it opens paused, drawn at the start, until clicked.
+  await expect(page.getByText("Paused")).toBeVisible();
+  await page.locator("canvas").click();
+  await expect(page.getByText("Paused")).toBeHidden();
   await page.locator("canvas").click();
   await expect(page.getByText("Paused")).toBeVisible();
 
@@ -206,8 +210,6 @@ test("Copy still copies the link where the clipboard API is blocked", async ({pa
   });
   await page.goto("./#example/534226b1d5ed");
   await expect(page.locator("#titleInput")).toHaveValue("Minimal Animation");
-  // "Copied" shows for a second, which slow frames from playing can hide it through.
-  await page.getByRole("button", {name: "Pause"}).click();
   const modal = await shareDialog(page);
   const link = await modal.getByLabel("Link", {exact: true}).inputValue();
   await modal.getByRole("button", {name: "Copy"}).first().click();
