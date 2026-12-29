@@ -137,7 +137,9 @@ test("a new animation has the Docs tab, until it's closed", async ({page, contex
   await link.click();
   await expect(docsPanel(page).getByRole("heading", {name: "drawList"})).toBeVisible();
 
-  // Not with an example, or anything else that isn't new.
+  // Not with an example, or anything else that isn't new. From about:blank, so goto waits for the page load a
+  // hash change would only start.
+  await page.goto("about:blank");
   await page.goto("./#example/534226b1d5ed");
   await expect(page.locator("#canvas")).toBeVisible();
   await expect(page.getByRole("tab", {name: "Image.glsl"})).toBeVisible();

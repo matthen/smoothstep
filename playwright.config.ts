@@ -18,6 +18,9 @@ export default defineConfig({
     // The app's service worker would answer requests before page.route sees them. Tests of offline
     // use opt in.
     serviceWorkers: 'block',
+    // Animations then wait for Play instead of playing as they open: software WebGL drawing every frame in every
+    // page starves CI's two cores. Tests of playing as the page opens ask for motion.
+    reducedMotion: 'reduce',
     // Software WebGL, so tests run on machines without a GPU. E2E_GPU=1 uses the machine's GPU through Vulkan.
     launchOptions: {
       args: process.env.E2E_GPU ?

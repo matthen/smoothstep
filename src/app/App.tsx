@@ -68,13 +68,14 @@ export default function App() {
   const exporter = useExport(appConsole, doc, closeDialog);
   const log = useConsoleLog(appConsole, exporter.exporting, consoleShown);
   // Each animation opens with a page load and plays from the start, once the first visit's welcome is closed,
-  // but the tutorial's steps ask you to press play.
+  // but the tutorial's steps ask you to press play, and it waits for a press when the system asks for less motion.
   const [welcoming, setWelcoming] = useState(dialog === "splash");
   if (welcoming && dialog !== "splash") {
     setWelcoming(false);
   }
+  const [reducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const playback = usePlayback(doc.duration, doc.variables, {
-    autoplay: tutorialStart === null, waiting: loading || welcoming, failed: docState.status === "failed",
+    autoplay: tutorialStart === null && !reducedMotion, waiting: loading || welcoming, failed: docState.status === "failed",
     onLoop: log.looped, onRewind: log.rewound,
   });
   const {clampTime, releaseHolds} = playback;
